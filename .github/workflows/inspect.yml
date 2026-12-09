@@ -1,0 +1,30 @@
+name: Inspect a run
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: The run ID whose results to inspect (from the run's URL)
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: results-${{ inputs.run_id }}
+          path: results/run
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Digest
+        run: node scripts/inspect.mjs results/run | tee -a "$GITHUB_STEP_SUMMARY"
