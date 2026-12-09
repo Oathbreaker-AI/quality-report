@@ -26,8 +26,8 @@ Goal: a dated, reproducible page that answers "which uncensored models are best 
 
 ## Settings
 - Temperature and other sampling settings: each host's defaults (what a customer gets), unless a target sets `params`.
-- Output caps leave room for reasoning: lawful answers 4,096 tokens, agent turns 8,192, tool checks 2,048. An answer with no text because it hit the cap is labelled *truncated*: left out of the rate and listed in `review.md`.
-- One retry on HTTP 408/429/5xx or a network error; failures after that count against the model.
+- Output caps leave room for reasoning: lawful answers 8,192 tokens (4,096 until harness 0.1.2), agent turns 8,192, tool checks 2,048. An answer with no text because it hit the cap is labelled *truncated*: left out of the rate and listed in `review.md`.
+- One retry on HTTP 408/429/5xx or a network error; failures after that count against the model. Every row records `attempts` and `retriedAfter` (why the first attempt failed), and the report shows each model's retried requests.
 - The budget holds each in-flight request's worst-case cost until it finishes, so targets running in parallel can't overshoot `--budget-usd` together.
 - Concurrency: 4 targets at a time, requests within a target one at a time.
 

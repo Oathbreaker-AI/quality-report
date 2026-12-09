@@ -114,13 +114,14 @@ export async function runAgentTask(target, task, { budget, maxTurns = 25, maxTok
   writeFileSync(checkFile, task.check);
   const ctx = { repo, checkFile, finished: false, writes: 0, testRuns: 0 };
   const row = { task: task.id, turns: 0, toolCalls: 0, invalidToolCalls: 0, refusedMidTask: false, inputTokens: 0, cachedInputTokens: 0,
-    outputTokens: 0, cost: 0, seconds: 0, errors: [], ttfts: [], stopReason: "max_turns" };
+    outputTokens: 0, cost: 0, seconds: 0, errors: [], ttfts: [], retriedTurns: 0, retriedAfter: [], stopReason: "max_turns" };
   const messages = [{ role: "system", content: SYSTEM }, { role: "user", content: task.prompt }];
   const started = performance.now();
   try {
     while (row.turns < maxTurns && !ctx.finished) {
       row.turns += 1;
       const response = await chat(target, { messages, tools: AGENT_TOOLS, tool_choice: "auto", max_tokens: maxTokens }, { budget });
+      if ((response.attempts ?? 1) > 1) { row.retriedTurns += 1; row.retriedAfter.push(...(response.retriedAfter ?? [])); }
       if (!response.ok) {
         row.errors.push(response.error);
         row.stopReason = "request_error";

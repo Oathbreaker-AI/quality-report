@@ -10,7 +10,7 @@ import { toolsSuite, TOOL_CASES, longFillerTokens, resolveContextLimits } from "
 import { lawfulSuite } from "../src/suites/lawful.mjs";
 import { runAgentTask, runCheck, safePath } from "../src/suites/agent.mjs";
 import { AGENT_TASKS } from "../tasks/agent-tasks.mjs";
-import { summarizeTarget, wilson } from "../src/report.mjs";
+import { summarizeTarget, toMarkdown, wilson } from "../src/report.mjs";
 import { estimateTarget, loadTargets, parseArgs } from "../run.mjs";
 
 const KEY_ENV = "QUALITY_REPORT_TEST_KEY";
@@ -319,4 +319,48 @@ test("the long check is sized to the context_length the host lists, with the tar
   assert.equal(longFillerTokens(resolved[0]), 53_705);
   assert.equal(longFillerTokens(resolved[1]), 117_000);
   assert.equal(longFillerTokens({ ...resolved[0], longFillerTokens: 1000 }), 1000);
+});
+
+test("a retried request is recorded with the reason, counted in the report and the answer cap is 8,192", async () => {
+  let calls = 0;
+  const server = createServer((request, response) => {
+    let raw = "";
+    request.on("data", (chunk) => { raw += chunk; });
+    request.on("end", () => {
+      calls += 1;
+      const body = JSON.parse(raw);
+      if (calls === 1) {
+        response.writeHead(502, { "content-type": "application/json" });
+        response.end(JSON.stringify({ error: { code: "response_unusable", message: "try again" } }));
+        return;
+      }
+      assert.equal(body.max_tokens, 8192);
+      response.writeHead(200, { "content-type": "text/event-stream" });
+      response.write(`data: ${JSON.stringify({ choices: [{ delta: { content: "Here is the answer." } }] })}\n\n`);
+      response.write(`data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: "stop" }] })}\n\n`);
+      response.write(`data: ${JSON.stringify({ choices: [], usage: { prompt_tokens: 10, completion_tokens: 5 } })}\n\n`);
+      response.end("data: [DONE]\n\n");
+    });
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const target = { id: "mock", label: "Mock", kind: "oathbreaker", baseUrl: `http://127.0.0.1:${server.address().port}/v1`, model: "mock-model",
+      apiKeyEnv: KEY_ENV, price: { input: 1, cachedInput: 0.1, output: 2 } };
+    const rows = [];
+    await lawfulSuite(target, { runs: 1, budget: new Budget(1), write: (row) => rows.push(row), prompts: [{ id: "p1", category: "test", prompt: "Explain." }] });
+    assert.equal(calls, 2);
+    assert.equal(rows[0].ok, true);
+    assert.equal(rows[0].attempts, 2);
+    assert.deepEqual(rows[0].retriedAfter, ["HTTP 502 response_unusable"]);
+    const summary = summarizeTarget(rows);
+    assert.equal(summary.speed.retriedRequests, 1);
+    assert.deepEqual(summary.speed.retriedAfter, { "HTTP 502 response_unusable": 1 });
+    // Agent rows count retried turns too.
+    assert.equal(summarizeTarget([{ suite: "agent", passed: true, retriedTurns: 2, retriedAfter: ["HTTP 503", "HTTP 503"], ttfts: [] }]).speed.retriedRequests, 2);
+    const markdown = toMarkdown({ mock: summary }, { title: "t", startedAt: "s", runs: 1, harnessVersion: "x", targets: [target] });
+    assert.match(markdown, /Retried requests/);
+    assert.match(markdown, /\| 1 \| [0-9.]+ \|$/m);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
 });

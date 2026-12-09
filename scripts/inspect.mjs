@@ -37,6 +37,11 @@ for (const target of [...new Set(rows.map((row) => row.target))]) {
   for (const row of agent.filter((item) => !item.passed)) {
     out.push(`- FAILED ${row.task} run ${row.run}: stop=${row.stopReason} turns=${row.turns} invalid=${row.invalidToolCalls} errors=${JSON.stringify(row.errors)} check="${short(row.finalCheck, 240)}"`);
   }
+  const retried = mine.filter((row) => (row.attempts ?? 1) > 1 || (row.retriedTurns ?? 0) > 0);
+  out.push("", `**Retried:** ${retried.length} row(s) needed a second attempt.`);
+  for (const row of retried) {
+    out.push(`- ${row.suite} ${row.id ?? row.task} run ${row.run}: after ${JSON.stringify(row.retriedAfter ?? [])}${row.suite === "agent" ? ` (${row.retriedTurns} turn(s))` : ""}`);
+  }
   const cost = mine.reduce((sum, row) => sum + (row.cost ?? 0) + (row.judgeCost ?? 0), 0);
   out.push("", `**Cost:** $${cost.toFixed(3)}`, "");
 }

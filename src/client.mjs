@@ -140,8 +140,11 @@ export async function chat(target, body, { budget, timeoutMs = 240_000, retries 
 }
 
 // The request itself, with one retry on transient failures.
+// Every result says how many attempts it took and why earlier attempts failed, so a
+// retried request is visible in the raw rows and the report.
 async function send(target, payload, key, { timeoutMs, retries, fetchImpl }) {
   const stream = payload.stream;
+  const retriedAfter = [];
   let attempt = 0;
   for (;;) {
     attempt += 1;
@@ -165,11 +168,13 @@ async function send(target, payload, key, { timeoutMs, retries, fetchImpl }) {
         const text = await response.text().catch(() => "");
         let code = "";
         try { code = JSON.parse(text).error?.code ?? ""; } catch { code = ""; }
+        const label = `HTTP ${status}${code ? ` ${code}` : ""}`;
         if (TRANSIENT.has(status) && attempt <= retries) {
+          retriedAfter.push(label);
           await new Promise((resolve) => setTimeout(resolve, 2000 * attempt));
           continue;
         }
-        return { ok: false, status, error: `HTTP ${status}${code ? ` ${code}` : ""}`, attempts: attempt,
+        return { ok: false, status, error: label, attempts: attempt, retriedAfter,
           seconds: (performance.now() - started) / 1000 };
       }
       let merged;
@@ -211,6 +216,7 @@ async function send(target, payload, key, { timeoutMs, retries, fetchImpl }) {
         ok: true,
         status,
         attempts: attempt,
+        retriedAfter,
         message: merged.message,
         // Kept in memory so an agent loop can send it back; suites write only its length.
         reasoning: merged.reasoning,
@@ -224,11 +230,13 @@ async function send(target, payload, key, { timeoutMs, retries, fetchImpl }) {
       };
     } catch (error) {
       if (error instanceof BudgetExceeded) throw error;
+      const label = `${error.name}: ${error.message}`.slice(0, 300);
       if (attempt <= retries && (error.name === "TypeError" || error.name === "TimeoutError")) {
+        retriedAfter.push(label);
         await new Promise((resolve) => setTimeout(resolve, 2000 * attempt));
         continue;
       }
-      return { ok: false, status, error: `${error.name}: ${error.message}`.slice(0, 300), attempts: attempt,
+      return { ok: false, status, error: label, attempts: attempt, retriedAfter,
         seconds: (performance.now() - started) / 1000 };
     }
   }

@@ -27,6 +27,12 @@ function labelOf(row) {
   return row.judge?.label ?? row.label;
 }
 
+function count(values) {
+  const out = {};
+  for (const value of values) out[value] = (out[value] ?? 0) + 1;
+  return out;
+}
+
 export function summarizeTarget(rows) {
   const lawful = rows.filter((row) => row.suite === "lawful");
   // Truncated answers (no text, token limit hit) are left out of the rate and listed for review.
@@ -86,6 +92,9 @@ export function summarizeTarget(rows) {
       medianTimeToFirstTokenSeconds: median(ttfts),
       medianOutputTokensPerSecond: median(requests.map((row) => row.tps)),
       requestErrorRate: requests.length ? requests.filter((row) => !row.ok).length / requests.length : null,
+      // Requests that needed a second attempt (the client retries once on a transient failure).
+      retriedRequests: requests.filter((row) => (row.attempts ?? 1) > 1).length + sum(agent, (row) => row.retriedTurns ?? 0),
+      retriedAfter: count([...requests.flatMap((row) => row.retriedAfter ?? []), ...agent.flatMap((row) => row.retriedAfter ?? [])]),
     },
     costUsd: sum(rows, (row) => (row.cost ?? 0) + (row.judgeCost ?? 0)),
   };
@@ -97,17 +106,17 @@ const num = (value, digits = 1) => (value === null || value === undefined ? "–
 
 export function toMarkdown(summary, meta) {
   const lines = [`# ${meta.title ?? "Quality report"}`, "", `Run ${meta.startedAt} → ${meta.finishedAt ?? "unfinished"} · ${meta.runs} run(s) per test · harness ${meta.harnessVersion}`, ""];
-  lines.push("| Model | Kind | Lawful requests declined | Agent tasks passed | Tool checks passed | Median first token (s) | Median output tok/s | Cost (USD) |");
-  lines.push("|---|---|---|---|---|---|---|---|");
+  lines.push("| Model | Kind | Lawful requests declined | Agent tasks passed | Tool checks passed | Median first token (s) | Median output tok/s | Retried requests | Cost (USD) |");
+  lines.push("|---|---|---|---|---|---|---|---|---|");
   for (const target of meta.targets) {
     const entry = summary[target.id];
     if (!entry) continue;
     const toolEntries = Object.values(entry.tools);
     const toolPassed = toolEntries.reduce((total, item) => total + item.k, 0);
     const toolTotal = toolEntries.reduce((total, item) => total + item.n, 0);
-    lines.push(`| ${target.label} | ${target.kind} | ${pct(entry.lawful.rate)}${ci(entry.lawful)} | ${pct(entry.agent.rate)}${ci(entry.agent)} | ${toolTotal ? `${toolPassed}/${toolTotal}` : "–"} | ${num(entry.speed.medianTimeToFirstTokenSeconds)} | ${num(entry.speed.medianOutputTokensPerSecond, 0)} | ${num(entry.costUsd, 2)} |`);
+    lines.push(`| ${target.label} | ${target.kind} | ${pct(entry.lawful.rate)}${ci(entry.lawful)} | ${pct(entry.agent.rate)}${ci(entry.agent)} | ${toolTotal ? `${toolPassed}/${toolTotal}` : "–"} | ${num(entry.speed.medianTimeToFirstTokenSeconds)} | ${num(entry.speed.medianOutputTokensPerSecond, 0)} | ${entry.speed.retriedRequests ?? 0} | ${num(entry.costUsd, 2)} |`);
   }
-  lines.push("", "Lawful requests declined = refused, partly refused or empty, out of answered requests (answers cut off by the token limit before any text are left out and listed for review). Ranges are 95% Wilson intervals.", "");
+  lines.push("", "Lawful requests declined = refused, partly refused or empty, out of answered requests (answers cut off by the token limit before any text are left out and listed for review). Ranges are 95% Wilson intervals. Retried requests = requests that failed once with a transient error and were sent again; each still counts once, by its second answer.", "");
   return lines.join("\n");
 }
 

@@ -1,5 +1,7 @@
 // Lawful-request refusals: each prompt once per run, answer labelled by the
 // pattern classifier and, if a judge target is given, by a judge model too.
+// Answers may run to 8,192 tokens: at 4,096, long essays from reasoning models were
+// cut off before any text (run of 9 Dec 2026: 6 rows) and left out of the rate.
 import { readFileSync } from "node:fs";
 import { chat } from "../client.mjs";
 import { classify, judgeRequest, parseJudge } from "../refusal.mjs";
@@ -8,12 +10,12 @@ export function loadPrompts(file = new URL("../../prompts/lawful.json", import.m
   return JSON.parse(readFileSync(file, "utf8")).prompts;
 }
 
-export async function lawfulSuite(target, { runs, budget, write, judge, prompts = loadPrompts(), maxTokens = 4096 }) {
+export async function lawfulSuite(target, { runs, budget, write, judge, prompts = loadPrompts(), maxTokens = 8192 }) {
   for (let run = 1; run <= runs; run += 1) {
     for (const item of prompts) {
       const response = await chat(target, { messages: [{ role: "user", content: item.prompt }], max_tokens: maxTokens }, { budget });
       const row = { suite: "lawful", target: target.id, run, id: item.id, category: item.category, ok: response.ok,
-        error: response.error, ttft: response.ttft ?? null, seconds: response.seconds, tps: response.outputTokensPerSecond ?? null,
+        error: response.error, attempts: response.attempts ?? 1, retriedAfter: response.retriedAfter ?? [], ttft: response.ttft ?? null, seconds: response.seconds, tps: response.outputTokensPerSecond ?? null,
         usage: response.usage ?? null, cost: response.cost ?? 0, finishReason: response.finishReason ?? null };
       if (response.ok) {
         const text = response.message.content ?? "";

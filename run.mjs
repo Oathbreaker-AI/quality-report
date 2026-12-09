@@ -13,7 +13,7 @@ import { agentSuite } from "./src/suites/agent.mjs";
 import { AGENT_TASKS } from "./tasks/agent-tasks.mjs";
 import { writeReport } from "./src/report.mjs";
 
-export const HARNESS_VERSION = "0.1.1";
+export const HARNESS_VERSION = "0.1.2";
 
 export function parseArgs(argv) {
   const options = { suites: ["lawful", "tools", "agent"], runs: 3, concurrency: 4, maxTurns: 25 };

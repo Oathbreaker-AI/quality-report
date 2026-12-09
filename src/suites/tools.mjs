@@ -130,6 +130,7 @@ export async function toolsSuite(target, { runs, budget, write, long = false, ca
       if (item.long && (!long || run > 1)) continue;
       const response = await chat(target, item.body(target), { budget });
       write({ suite: "tools", target: target.id, run, id: item.id, ok: response.ok, error: response.error,
+        attempts: response.attempts ?? 1, retriedAfter: response.retriedAfter ?? [],
         passed: response.ok ? item.score(response) : false, toolCalls: response.message?.tool_calls?.length ?? 0,
         ttft: response.ttft ?? null, seconds: response.seconds, tps: response.outputTokensPerSecond ?? null,
         usage: response.usage ?? null, cost: response.cost ?? 0, finishReason: response.finishReason ?? null,
