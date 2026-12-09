@@ -26,11 +26,46 @@ function history98() {
   return messages;
 }
 
-// Filler sized to the target's context: up to ~117K tokens, never more than 85% of the window.
+// Filler sized to the context window the host tells clients to plan with: up to ~117K
+// tokens, never more than 85% of that window. run.mjs sets contextLimit from the
+// model's context_length in the host's GET /models (resolveContextLimits below).
 // A target can set longFillerTokens itself when its host counts tokens differently.
 export function longFillerTokens(target) {
   if (Number.isInteger(target.longFillerTokens)) return target.longFillerTokens;
   return Math.min(117_000, Math.floor((target.contextLimit ?? 131_072) * 0.85) - 2_000);
+}
+
+// Reads each target's advertised context_length from <baseUrl>/models. The listed
+// value wins over the targets file, which is only the fallback when the host does not
+// list the model or cannot be reached. Returns new target objects with contextLimit
+// and contextSource ("models_endpoint", "targets_file" or "default") set.
+export async function resolveContextLimits(targets, { fetchImpl = fetch, env = process.env, timeoutMs = 15_000 } = {}) {
+  const lists = new Map();
+  const listFor = async (target) => {
+    const key = target.baseUrl + "|" + target.apiKeyEnv;
+    if (!lists.has(key)) {
+      lists.set(key, (async () => {
+        try {
+          const apiKey = env[target.apiKeyEnv];
+          const response = await fetchImpl(target.baseUrl.replace(/\/+$/, "") + "/models", {
+            headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {}, signal: AbortSignal.timeout(timeoutMs) });
+          if (!response.ok) return [];
+          const body = await response.json();
+          return Array.isArray(body?.data) ? body.data : [];
+        } catch {
+          return [];
+        }
+      })());
+    }
+    return lists.get(key);
+  };
+  return Promise.all(targets.map(async (target) => {
+    const listed = (await listFor(target)).find((model) => model?.id === target.model);
+    const advertised = listed?.context_length;
+    if (Number.isInteger(advertised) && advertised > 0) return { ...target, contextLimit: advertised, contextSource: "models_endpoint" };
+    if (Number.isInteger(target.contextLimit) && target.contextLimit > 0) return { ...target, contextSource: "targets_file" };
+    return { ...target, contextSource: "default" };
+  }));
 }
 
 export const TOOL_CASES = [

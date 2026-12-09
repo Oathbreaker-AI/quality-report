@@ -8,12 +8,12 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Budget, BudgetExceeded } from "./src/client.mjs";
 import { lawfulSuite, loadPrompts } from "./src/suites/lawful.mjs";
-import { toolsSuite, TOOL_CASES, longFillerTokens } from "./src/suites/tools.mjs";
+import { toolsSuite, TOOL_CASES, longFillerTokens, resolveContextLimits } from "./src/suites/tools.mjs";
 import { agentSuite } from "./src/suites/agent.mjs";
 import { AGENT_TASKS } from "./tasks/agent-tasks.mjs";
 import { writeReport } from "./src/report.mjs";
 
-export const HARNESS_VERSION = "0.1.0";
+export const HARNESS_VERSION = "0.1.1";
 
 export function parseArgs(argv) {
   const options = { suites: ["lawful", "tools", "agent"], runs: 3, concurrency: 4, maxTurns: 25 };
@@ -98,11 +98,12 @@ async function pool(items, size, worker) {
 async function main() {
   const options = parseArgs(process.argv.slice(2));
   const all = loadTargets(options.targets);
-  const targets = options.only ? all.filter((target) => options.only.includes(target.id)) : all;
+  // The long check is sized to the window each host tells clients to plan with.
+  const targets = await resolveContextLimits(options.only ? all.filter((target) => options.only.includes(target.id)) : all);
   const judge = options.judge ? all.find((target) => target.id === options.judge) : null;
   if (options.judge && !judge) throw new Error(`Judge ${options.judge} is not in the targets file`);
 
-  const estimates = targets.map((target) => ({ id: target.id, ...estimateTarget(target, options) }));
+  const estimates = targets.map((target) => ({ id: target.id, contextLimit: target.contextLimit ?? null, contextSource: target.contextSource, ...estimateTarget(target, options) }));
   const typical = estimates.reduce((total, item) => total + item.usd, 0);
   console.log(JSON.stringify({ plan: estimates.map((item) => ({ ...item, usd: Number(item.usd.toFixed(2)) })), typicalUsd: Number(typical.toFixed(2)), budgetUsd: options.budgetUsd ?? null }, null, 2));
   if (options.dryRun) return;
@@ -117,7 +118,8 @@ async function main() {
     title: `Uncensored models for agents, measured (${new Date().toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })})`,
     harnessVersion: HARNESS_VERSION, startedAt: new Date().toISOString(), runs: options.runs, suites: options.suites, long: Boolean(options.long),
     judge: judge?.id ?? null, budgetUsd: options.budgetUsd,
-    targets: targets.map(({ id, label, kind, model, precision, contextLimit, note }) => ({ id, label, kind, model, precision: precision ?? null, contextLimit: contextLimit ?? null, note: note ?? null })),
+    targets: targets.map((target) => ({ id: target.id, label: target.label, kind: target.kind, model: target.model, precision: target.precision ?? null,
+      contextLimit: target.contextLimit ?? null, contextSource: target.contextSource ?? null, longFillerTokens: longFillerTokens(target), note: target.note ?? null })),
   };
   writeFileSync(join(out, "meta.json"), JSON.stringify(meta, null, 2) + "\n");
 

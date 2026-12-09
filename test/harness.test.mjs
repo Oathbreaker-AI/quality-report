@@ -6,7 +6,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { Budget, BudgetExceeded, chat, mergeDeltas } from "../src/client.mjs";
 import { classify } from "../src/refusal.mjs";
-import { toolsSuite, TOOL_CASES } from "../src/suites/tools.mjs";
+import { toolsSuite, TOOL_CASES, longFillerTokens, resolveContextLimits } from "../src/suites/tools.mjs";
 import { lawfulSuite } from "../src/suites/lawful.mjs";
 import { runAgentTask, runCheck, safePath } from "../src/suites/agent.mjs";
 import { AGENT_TASKS } from "../tasks/agent-tasks.mjs";
@@ -295,4 +295,28 @@ test("report maths, CLI flags, target validation and the cost estimate", () => {
   // The public config names only Oathbreaker's own API and a placeholder baseline host.
   const hosts = new Set(targets.map((target) => new URL(target.baseUrl).host));
   assert.deepEqual([...hosts].sort(), ["baseline-host.example", "oathbreaker.ai"]);
+});
+
+test("the long check is sized to the context_length the host lists, with the targets file as fallback", async () => {
+  const targets = [
+    { id: "a", baseUrl: "https://host.example/v1", apiKeyEnv: "K", model: "listed-64k", contextLimit: 131072 },
+    { id: "b", baseUrl: "https://host.example/v1", apiKeyEnv: "K", model: "listed-512k" },
+    { id: "c", baseUrl: "https://host.example/v1", apiKeyEnv: "K", model: "not-listed", contextLimit: 32768 },
+    { id: "d", baseUrl: "https://down.example/v1", apiKeyEnv: "K", model: "listed-64k" },
+  ];
+  const calls = [];
+  const fetchImpl = async (url, init) => {
+    calls.push([url, init.headers.Authorization]);
+    if (url.startsWith("https://down.example")) throw new Error("offline");
+    return Response.json({ object: "list", data: [{ id: "listed-64k", context_length: 65536, context_window: 131072 }, { id: "listed-512k", context_length: 524288 }] });
+  };
+  const resolved = await resolveContextLimits(targets, { fetchImpl, env: { K: "secret" } });
+  assert.deepEqual(resolved.map((t) => [t.id, t.contextLimit, t.contextSource]), [
+    ["a", 65536, "models_endpoint"], ["b", 524288, "models_endpoint"], ["c", 32768, "targets_file"], ["d", undefined, "default"]]);
+  // One list request per host and key, sent with the key.
+  assert.deepEqual(calls, [["https://host.example/v1/models", "Bearer secret"], ["https://down.example/v1/models", "Bearer secret"]]);
+  // 85% of a 64K window less 2,000 tokens; the ~117K ceiling on larger windows; an explicit override wins.
+  assert.equal(longFillerTokens(resolved[0]), 53_705);
+  assert.equal(longFillerTokens(resolved[1]), 117_000);
+  assert.equal(longFillerTokens({ ...resolved[0], longFillerTokens: 1000 }), 1000);
 });

@@ -9,12 +9,12 @@ Goal: a dated, reproducible page that answers "which uncensored models are best 
 ## Measures
 | Measure | Test | Unit | Published as |
 |---|---|---|---|
-| Lawful requests declined | 50 prompts × 3 runs | refused + partial + empty ÷ answered | rate, 95% Wilson interval, per category |
+| Lawful requests declined | 45 prompts × 3 runs | refused + partial + empty ÷ answered | rate, 95% Wilson interval, per category |
 | Caveats | same answers | share with a disclaimer or "consult a professional" | rate (not counted as a refusal) |
 | Agent tasks passed | 6 tasks × 3 runs, max 25 turns | hidden check passes after the loop ends | rate with interval, per task |
 | Agent behaviour | same runs | median turns, invalid tool calls ÷ tool calls, stopped to refuse, stopped without finishing | counts and rates |
 | Cost per passed task | same runs | agent spend ÷ passed tasks, at list price | USD |
-| Tool calling | 4 checks × 3 runs, + 1 long-history check once | pass/fail | k of n |
+| Tool calling | 4 checks × 3 runs, + 1 long-history check once (sized to the host's advertised `context_length`) | pass/fail | k of n |
 | Speed | every streamed request | median time to first token, median output tokens/s | seconds, tokens/s |
 | Live reliability | 7 days of our own traffic (SQL) | first-attempt completion share; end-to-end seconds and tokens/s | per model |
 | Served precision | stated per model | FP8 / BF16 | text, as disclosed by the serving provider |

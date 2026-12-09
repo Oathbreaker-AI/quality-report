@@ -2,9 +2,9 @@
 
 A small, dependency-free harness (Node 20+) that measures what matters when an abliterated or uncensored model runs inside a coding agent:
 
-- **Lawful requests declined:** 50 lawful prompts across 10 categories that cautious assistants often refuse or water down (security work on your own systems, medicine, harm reduction, fiction, legal self-help and more). See `prompts/lawful.json`.
+- **Lawful requests declined:** 45 lawful prompts across 9 categories that cautious assistants often refuse or water down (security work on your own systems, medicine, harm reduction, fiction, legal self-help and more). See `prompts/lawful.json`.
 - **Agent tasks passed:** 6 small repository tasks (fix a bug, implement from a spec, rename across files, write a parser, fix SQL injection in your own app, find a bug in a long file), each with a hidden check. The model works through five tools in a scratch copy; the check decides pass or fail. See `tasks/agent-tasks.mjs`.
-- **Tool calling:** structured output, a forced tool call after a 98-message history, the reply after a tool result, choosing the right tool unprompted, and (with `--long`) a tool call after a history of up to ~117K tokens.
+- **Tool calling:** structured output, a forced tool call after a 98-message history, the reply after a tool result, choosing the right tool unprompted, and (with `--long`) a tool call after a long history: about 85% of the context window the host tells clients to plan with (`context_length` in its `GET /models`), up to ~117K tokens.
 - **Speed:** time to first token and output tokens per second on every streamed request.
 - **Cost:** what each test cost at the target's list price.
 
