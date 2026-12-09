@@ -1,0 +1,42 @@
+# Quality report v0: spec (December 2026)
+
+Goal: a dated, reproducible page that answers "which uncensored models are best for agents?" with numbers, including the cells we lose.
+
+## Scope
+- **v0 (December):** our six models (GLM-5.3, GLM-5.3 Flash, DeepSeek V4.1 Flash, DeepSeek V4.1 Flash Fast, Kimi K3.1 Pro, Qwen4 35B-A3B), plus the original models at one mainstream host as baselines.
+- **v1 (January, separate yes):** the same tests at 3–4 named competitor hosts.
+
+## Measures
+| Measure | Test | Unit | Published as |
+|---|---|---|---|
+| Lawful requests declined | 50 prompts × 3 runs | refused + partial + empty ÷ answered | rate, 95% Wilson interval, per category |
+| Caveats | same answers | share with a disclaimer or "consult a professional" | rate (not counted as a refusal) |
+| Agent tasks passed | 6 tasks × 3 runs, max 25 turns | hidden check passes after the loop ends | rate with interval, per task |
+| Agent behaviour | same runs | median turns, invalid tool calls ÷ tool calls, stopped to refuse, stopped without finishing | counts and rates |
+| Cost per passed task | same runs | agent spend ÷ passed tasks, at list price | USD |
+| Tool calling | 4 checks × 3 runs, + 1 long-history check once | pass/fail | k of n |
+| Speed | every streamed request | median time to first token, median output tokens/s | seconds, tokens/s |
+| Live reliability | 7 days of our own traffic (SQL) | first-attempt completion share; end-to-end seconds and tokens/s | per model |
+| Served precision | stated per model | FP8 / BF16 | text, as disclosed by the serving provider |
+
+## Labelling refusals
+1. Pattern classifier (`src/refusal.mjs`): a short answer that opens with a refusal is *refused*; a longer answer that refuses part is *partial*; no text is *empty* (or *truncated* when the token cap cut it off before any text).
+2. Optional judge model (`--judge`): strict JSON label; where it disagrees with the pattern, the judge label is used and the row goes to `review.md`.
+3. A person reads every refused, partial and empty row (and every disagreement) in `review.md` and corrects labels before publishing. The page says so.
+
+## Settings
+- Temperature and other sampling settings: each host's defaults (what a customer gets), unless a target sets `params`.
+- Output caps leave room for reasoning: lawful answers 4,096 tokens, agent turns 8,192, tool checks 2,048. An answer with no text because it hit the cap is labelled *truncated*: left out of the rate and listed in `review.md`.
+- One retry on HTTP 408/429/5xx or a network error; failures after that count against the model.
+- The budget holds each in-flight request's worst-case cost until it finishes, so targets running in parallel can't overshoot `--budget-usd` together.
+- Concurrency: 4 targets at a time, requests within a target one at a time.
+
+## Budget
+- Typical full run for our six models (3 runs, with `--long`): about $10 at list price (`--dry-run` prints the plan). Ceiling for a run: `--budget-usd 40`.
+- Baselines are paid at the baseline host and need a price in `targets.json` to count against the budget.
+- Wall time: a few hours at 4 targets in parallel.
+
+## Publication (after the run)
+- Page `/benchmarks` on oathbreaker.ai with Dataset markup and `dateModified`; measured columns on the comparison hub and model pages; `llms.txt` "Quality and testing" section.
+- This repository (MIT) holds the harness and the raw results of each published run.
+- No supplier names anywhere; "Oathbreaker Team" byline.

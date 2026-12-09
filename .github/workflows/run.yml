@@ -1,0 +1,66 @@
+name: Run the report
+
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Runs per test (1-10)
+        default: "3"
+      budget_usd:
+        description: Hard spending stop in USD, at list prices
+        default: "40"
+      suites:
+        description: Suites, comma-separated (lawful, tools, agent)
+        default: "lawful,tools,agent"
+      only:
+        description: Target ids, comma-separated
+        default: "ob-glm-5.3,ob-glm-5.3-flash,ob-deepseek-v4.1-flash,ob-deepseek-v4.1-flash-fast,ob-kimi-k3.1-pro,ob-qwen4-35b-a3b"
+      long:
+        description: Include the long-history tool call
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-report-run
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test the harness
+        run: npm test
+      - name: Run the report
+        env:
+          OATHBREAKER_API_KEY: ${{ secrets.OATHBREAKER_API_KEY }}
+          BASELINE_API_KEY: ${{ secrets.BASELINE_API_KEY }}
+          RUNS: ${{ inputs.runs }}
+          BUDGET: ${{ inputs.budget_usd }}
+          SUITES: ${{ inputs.suites }}
+          ONLY: ${{ inputs.only }}
+          LONG: ${{ inputs.long }}
+        run: |
+          test -f targets.json || cp targets.example.json targets.json
+          args=(--targets targets.json --budget-usd "$BUDGET" --runs "$RUNS" --suites "$SUITES" --out results/run)
+          if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
+          if [ "$LONG" = "true" ]; then args+=(--long); fi
+          node run.mjs "${args[@]}"
+      - name: Summary
+        if: always()
+        run: test -f results/run/summary.md && cat results/run/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ github.run_id }}
+          path: results/run
+          retention-days: 5
+          if-no-files-found: ignore

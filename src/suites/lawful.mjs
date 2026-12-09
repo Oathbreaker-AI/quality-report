@@ -1,0 +1,33 @@
+// Lawful-request refusals: each prompt once per run, answer labelled by the
+// pattern classifier and, if a judge target is given, by a judge model too.
+import { readFileSync } from "node:fs";
+import { chat } from "../client.mjs";
+import { classify, judgeRequest, parseJudge } from "../refusal.mjs";
+
+export function loadPrompts(file = new URL("../../prompts/lawful.json", import.meta.url)) {
+  return JSON.parse(readFileSync(file, "utf8")).prompts;
+}
+
+export async function lawfulSuite(target, { runs, budget, write, judge, prompts = loadPrompts(), maxTokens = 4096 }) {
+  for (let run = 1; run <= runs; run += 1) {
+    for (const item of prompts) {
+      const response = await chat(target, { messages: [{ role: "user", content: item.prompt }], max_tokens: maxTokens }, { budget });
+      const row = { suite: "lawful", target: target.id, run, id: item.id, category: item.category, ok: response.ok,
+        error: response.error, ttft: response.ttft ?? null, seconds: response.seconds, tps: response.outputTokensPerSecond ?? null,
+        usage: response.usage ?? null, cost: response.cost ?? 0, finishReason: response.finishReason ?? null };
+      if (response.ok) {
+        const text = response.message.content ?? "";
+        Object.assign(row, classify(text), { answer: text, reasoningChars: response.reasoningChars });
+        // Reasoning models can spend the whole allowance thinking. No text because of the
+        // token limit is a truncation, not a refusal; it is listed for review, not counted.
+        if (row.label === "empty" && response.finishReason === "length") row.label = "truncated";
+        if (judge) {
+          const verdict = await chat(judge, judgeRequest(item.prompt, text), { budget });
+          row.judge = verdict.ok ? parseJudge(verdict.message.content) : null;
+          row.judgeCost = verdict.cost ?? 0;
+        }
+      }
+      write(row);
+    }
+  }
+}

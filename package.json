@@ -1,0 +1,13 @@
+{
+  "name": "oathbreaker-quality-report",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Uncensored and abliterated models for coding agents, measured.",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "report": "node run.mjs",
+    "summarize": "node src/report.mjs"
+  }
+}
