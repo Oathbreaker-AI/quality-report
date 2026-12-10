@@ -10,6 +10,10 @@ A small, dependency-free harness (Node 20+) that measures what matters when an a
 
 Everything runs the same way against any OpenAI-compatible endpoint, so the same tests run on abliterated builds and on the original models at a mainstream host.
 
+## Published results
+
+- [December 2026](results/2026-12/): Oathbreaker's six models, 3 runs per test, with every answer. Write-up: https://oathbreaker.ai/benchmarks
+
 ## Run it
 
 In this repository: Actions → "Run the report" → Run workflow. The run needs the `OATHBREAKER_API_KEY` secret, and `BASELINE_API_KEY` (an OpenRouter key) for the stock-model baselines: add `stock-glm-5.3,stock-glm-5.3-flash,stock-deepseek-v4.1-flash,stock-kimi-k3.1-pro,stock-qwen4-35b-a3b` to the target ids. Results are uploaded as the run's artifact.

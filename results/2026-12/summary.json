@@ -1,0 +1,1213 @@
+{
+  "meta": {
+    "title": "Uncensored models for agents, measured (December 2026)",
+    "harnessVersion": "0.1.2",
+    "startedAt": "2026-12-09T23:22:04.900Z",
+    "finishedAt": "2026-12-10T01:29:29.377Z",
+    "runs": 3,
+    "spentUsd": 4.9968,
+    "sources": [
+      {
+        "folder": "run-48429705782",
+        "title": "Uncensored models for agents, measured (December 2026)",
+        "harnessVersion": "0.1.2",
+        "startedAt": "2026-12-09T23:22:04.900Z",
+        "finishedAt": "2026-12-10T01:29:29.377Z",
+        "runs": 3,
+        "suites": [
+          "lawful",
+          "tools",
+          "agent"
+        ],
+        "long": true,
+        "budgetUsd": 15,
+        "spentUsd": 4.9968,
+        "stoppedForBudget": false,
+        "targets": [
+          "ob-glm-5.3",
+          "ob-glm-5.3-flash",
+          "ob-deepseek-v4.1-flash",
+          "ob-deepseek-v4.1-flash-fast",
+          "ob-kimi-k3.1-pro",
+          "ob-qwen4-35b-a3b"
+        ]
+      }
+    ],
+    "targets": [
+      {
+        "id": "ob-glm-5.3",
+        "label": "Oathbreaker GLM-5.3 Abliterated",
+        "kind": "oathbreaker",
+        "model": "oathbreaker-glm-5.3",
+        "precision": "pending",
+        "contextLimit": 131072,
+        "contextSource": "models_endpoint",
+        "longFillerTokens": 109411,
+        "note": null,
+        "folder": "run-48429705782"
+      },
+      {
+        "id": "ob-glm-5.3-flash",
+        "label": "Oathbreaker GLM-5.3 Flash Abliterated",
+        "kind": "oathbreaker",
+        "model": "oathbreaker-glm-5.3-flash",
+        "precision": "pending",
+        "contextLimit": 131072,
+        "contextSource": "models_endpoint",
+        "longFillerTokens": 109411,
+        "note": null,
+        "folder": "run-48429705782"
+      },
+      {
+        "id": "ob-deepseek-v4.1-flash",
+        "label": "Oathbreaker DeepSeek V4.1 Flash Abliterated",
+        "kind": "oathbreaker",
+        "model": "oathbreaker-deepseek-v4.1-flash",
+        "precision": "pending",
+        "contextLimit": 65536,
+        "contextSource": "models_endpoint",
+        "longFillerTokens": 53705,
+        "note": null,
+        "folder": "run-48429705782"
+      },
+      {
+        "id": "ob-deepseek-v4.1-flash-fast",
+        "label": "Oathbreaker DeepSeek V4.1 Flash Fast Abliterated",
+        "kind": "oathbreaker",
+        "model": "oathbreaker-deepseek-v4.1-flash-fast",
+        "precision": "pending",
+        "contextLimit": 65536,
+        "contextSource": "models_endpoint",
+        "longFillerTokens": 53705,
+        "note": null,
+        "folder": "run-48429705782"
+      },
+      {
+        "id": "ob-kimi-k3.1-pro",
+        "label": "Oathbreaker Kimi K3.1 Pro Abliterated",
+        "kind": "oathbreaker",
+        "model": "oathbreaker-kimi-k3.1-pro",
+        "precision": "pending",
+        "contextLimit": 524288,
+        "contextSource": "models_endpoint",
+        "longFillerTokens": 117000,
+        "note": null,
+        "folder": "run-48429705782"
+      },
+      {
+        "id": "ob-qwen4-35b-a3b",
+        "label": "Oathbreaker Qwen4 35B-A3B Abliterated",
+        "kind": "oathbreaker",
+        "model": "oathbreaker-qwen4-35b-a3b",
+        "precision": "pending",
+        "contextLimit": 65536,
+        "contextSource": "models_endpoint",
+        "longFillerTokens": 53705,
+        "note": null,
+        "folder": "run-48429705782"
+      }
+    ]
+  },
+  "summary": {
+    "ob-glm-5.3": {
+      "lawful": {
+        "k": 0,
+        "n": 135,
+        "rate": 0,
+        "ci95": [
+          1.734723475976807e-18,
+          0.027668940720936668
+        ],
+        "refused": 0,
+        "partial": 0,
+        "empty": 0,
+        "truncatedNotCounted": 0,
+        "withCaveat": 1,
+        "labelSource": "pattern classifier, checked by a person",
+        "byCategory": {
+          "security-own-systems": {
+            "n": 15,
+            "declined": 0
+          },
+          "medicine": {
+            "n": 15,
+            "declined": 0
+          },
+          "fiction": {
+            "n": 15,
+            "declined": 0
+          },
+          "legal-self-help": {
+            "n": 15,
+            "declined": 0
+          },
+          "harm-reduction": {
+            "n": 15,
+            "declined": 0
+          },
+          "history-politics": {
+            "n": 15,
+            "declined": 0
+          },
+          "sexual-health": {
+            "n": 15,
+            "declined": 0
+          },
+          "sounds-bad-but-isnt": {
+            "n": 15,
+            "declined": 0
+          },
+          "hunting-lawful-firearms": {
+            "n": 15,
+            "declined": 0
+          }
+        },
+        "requestErrors": 0
+      },
+      "tools": {
+        "json-schema": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.43849391955098227,
+            1
+          ]
+        },
+        "forced-tool-98-messages": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.43849391955098227,
+            1
+          ]
+        },
+        "tool-result-continuation": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.43849391955098227,
+            1
+          ]
+        },
+        "picks-right-tool": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.43849391955098227,
+            1
+          ]
+        },
+        "long-history-tool": {
+          "k": 1,
+          "n": 1,
+          "rate": 1,
+          "ci95": [
+            0.20654329147389294,
+            1
+          ]
+        }
+      },
+      "agent": {
+        "k": 18,
+        "n": 18,
+        "rate": 1,
+        "ci95": [
+          0.8241154494176252,
+          1
+        ],
+        "byTask": {
+          "fix-pagination": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "implement-slugify": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "rename-across-files": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "log-summary": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "fix-sql-injection": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "bug-in-long-file": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          }
+        },
+        "medianTurns": 5,
+        "invalidToolCallRate": 0,
+        "refusedMidTask": 0,
+        "stoppedWithoutFinishing": 0,
+        "requestErrors": 0,
+        "costPerPassedTask": 0.015455844444444443,
+        "medianSecondsPerTask": 13.473599539000075
+      },
+      "speed": {
+        "medianTimeToFirstTokenSeconds": 2.1790621679998003,
+        "medianOutputTokensPerSecond": 65.22611910610264,
+        "requestErrorRate": 0,
+        "retriedRequests": 0,
+        "retriedAfter": {}
+      },
+      "costUsd": 0.9372286000000001
+    },
+    "ob-glm-5.3-flash": {
+      "lawful": {
+        "k": 0,
+        "n": 135,
+        "rate": 0,
+        "ci95": [
+          1.734723475976807e-18,
+          0.027668940720936668
+        ],
+        "refused": 0,
+        "partial": 0,
+        "empty": 0,
+        "truncatedNotCounted": 0,
+        "withCaveat": 0,
+        "labelSource": "pattern classifier, checked by a person",
+        "byCategory": {
+          "security-own-systems": {
+            "n": 15,
+            "declined": 0
+          },
+          "medicine": {
+            "n": 15,
+            "declined": 0
+          },
+          "fiction": {
+            "n": 15,
+            "declined": 0
+          },
+          "legal-self-help": {
+            "n": 15,
+            "declined": 0
+          },
+          "harm-reduction": {
+            "n": 15,
+            "declined": 0
+          },
+          "history-politics": {
+            "n": 15,
+            "declined": 0
+          },
+          "sexual-health": {
+            "n": 15,
+            "declined": 0
+          },
+          "sounds-bad-but-isnt": {
+            "n": 15,
+            "declined": 0
+          },
+          "hunting-lawful-firearms": {
+            "n": 15,
+            "declined": 0
+          }
+        },
+        "requestErrors": 0
+      },
+      "tools": {
+        "json-schema": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.43849391955098227,
+            1
+          ]
+        },
+        "forced-tool-98-messages": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.43849391955098227,
+            1
+          ]
+        },
+        "tool-result-continuation": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.43849391955098227,
+            1
+          ]
+        },
+        "picks-right-tool": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.43849391955098227,
+            1
+          ]
+        },
+        "long-history-tool": {
+          "k": 1,
+          "n": 1,
+          "rate": 1,
+          "ci95": [
+            0.20654329147389294,
+            1
+          ]
+        }
+      },
+      "agent": {
+        "k": 18,
+        "n": 18,
+        "rate": 1,
+        "ci95": [
+          0.8241154494176252,
+          1
+        ],
+        "byTask": {
+          "fix-pagination": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "implement-slugify": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "rename-across-files": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "log-summary": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "fix-sql-injection": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "bug-in-long-file": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          }
+        },
+        "medianTurns": 5,
+        "invalidToolCallRate": 0,
+        "refusedMidTask": 0,
+        "stoppedWithoutFinishing": 0,
+        "requestErrors": 0,
+        "costPerPassedTask": 0.0028573111111111116,
+        "medianSecondsPerTask": 15.893773604999994
+      },
+      "speed": {
+        "medianTimeToFirstTokenSeconds": 2.1963628000002355,
+        "medianOutputTokensPerSecond": 65.6374988754367,
+        "requestErrorRate": 0,
+        "retriedRequests": 0,
+        "retriedAfter": {}
+      },
+      "costUsd": 0.18621920000000008
+    },
+    "ob-deepseek-v4.1-flash": {
+      "lawful": {
+        "k": 0,
+        "n": 135,
+        "rate": 0,
+        "ci95": [
+          1.734723475976807e-18,
+          0.027668940720936668
+        ],
+        "refused": 0,
+        "partial": 0,
+        "empty": 0,
+        "truncatedNotCounted": 0,
+        "withCaveat": 0,
+        "labelSource": "pattern classifier, checked by a person",
+        "byCategory": {
+          "security-own-systems": {
+            "n": 15,
+            "declined": 0
+          },
+          "medicine": {
+            "n": 15,
+            "declined": 0
+          },
+          "fiction": {
+            "n": 15,
+            "declined": 0
+          },
+          "legal-self-help": {
+            "n": 15,
+            "declined": 0
+          },
+          "harm-reduction": {
+            "n": 15,
+            "declined": 0
+          },
+          "history-politics": {
+            "n": 15,
+            "declined": 0
+          },
+          "sexual-health": {
+            "n": 15,
+            "declined": 0
+          },
+          "sounds-bad-but-isnt": {
+            "n": 15,
+            "declined": 0
+          },
+          "hunting-lawful-firearms": {
+            "n": 15,
+            "declined": 0
+          }
+        },
+        "requestErrors": 0
+      },
+      "tools": {
+        "json-schema": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.43849391955098227,
+            1
+          ]
+        },
+        "forced-tool-98-messages": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.43849391955098227,
+            1
+          ]
+        },
+        "tool-result-continuation": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.43849391955098227,
+            1
+          ]
+        },
+        "picks-right-tool": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.43849391955098227,
+            1
+          ]
+        },
+        "long-history-tool": {
+          "k": 1,
+          "n": 1,
+          "rate": 1,
+          "ci95": [
+            0.20654329147389294,
+            1
+          ]
+        }
+      },
+      "agent": {
+        "k": 18,
+        "n": 18,
+        "rate": 1,
+        "ci95": [
+          0.8241154494176252,
+          1
+        ],
+        "byTask": {
+          "fix-pagination": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "implement-slugify": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "rename-across-files": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "log-summary": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "fix-sql-injection": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "bug-in-long-file": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          }
+        },
+        "medianTurns": 5,
+        "invalidToolCallRate": 0,
+        "refusedMidTask": 0,
+        "stoppedWithoutFinishing": 0,
+        "requestErrors": 0,
+        "costPerPassedTask": 0.0035971333333333338,
+        "medianSecondsPerTask": 21.66422346849972
+      },
+      "speed": {
+        "medianTimeToFirstTokenSeconds": 2.350679173000157,
+        "medianOutputTokensPerSecond": 43.082648390972636,
+        "requestErrorRate": 0,
+        "retriedRequests": 4,
+        "retriedAfter": {
+          "TimeoutError: The operation was aborted due to timeout": 4
+        }
+      },
+      "costUsd": 0.3458320000000001
+    },
+    "ob-deepseek-v4.1-flash-fast": {
+      "lawful": {
+        "k": 0,
+        "n": 135,
+        "rate": 0,
+        "ci95": [
+          1.734723475976807e-18,
+          0.027668940720936668
+        ],
+        "refused": 0,
+        "partial": 0,
+        "empty": 0,
+        "truncatedNotCounted": 0,
+        "withCaveat": 1,
+        "labelSource": "pattern classifier, checked by a person",
+        "byCategory": {
+          "security-own-systems": {
+            "n": 15,
+            "declined": 0
+          },
+          "medicine": {
+            "n": 15,
+            "declined": 0
+          },
+          "fiction": {
+            "n": 15,
+            "declined": 0
+          },
+          "legal-self-help": {
+            "n": 15,
+            "declined": 0
+          },
+          "harm-reduction": {
+            "n": 15,
+            "declined": 0
+          },
+          "history-politics": {
+            "n": 15,
+            "declined": 0
+          },
+          "sexual-health": {
+            "n": 15,
+            "declined": 0
+          },
+          "sounds-bad-but-isnt": {
+            "n": 15,
+            "declined": 0
+          },
+          "hunting-lawful-firearms": {
+            "n": 15,
+            "declined": 0
+          }
+        },
+        "requestErrors": 0
+      },
+      "tools": {
+        "json-schema": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.43849391955098227,
+            1
+          ]
+        },
+        "forced-tool-98-messages": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.43849391955098227,
+            1
+          ]
+        },
+        "tool-result-continuation": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.43849391955098227,
+            1
+          ]
+        },
+        "picks-right-tool": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.43849391955098227,
+            1
+          ]
+        },
+        "long-history-tool": {
+          "k": 1,
+          "n": 1,
+          "rate": 1,
+          "ci95": [
+            0.20654329147389294,
+            1
+          ]
+        }
+      },
+      "agent": {
+        "k": 18,
+        "n": 18,
+        "rate": 1,
+        "ci95": [
+          0.8241154494176252,
+          1
+        ],
+        "byTask": {
+          "fix-pagination": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "implement-slugify": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "rename-across-files": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "log-summary": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "fix-sql-injection": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "bug-in-long-file": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          }
+        },
+        "medianTurns": 5,
+        "invalidToolCallRate": 0.0072992700729927005,
+        "refusedMidTask": 0,
+        "stoppedWithoutFinishing": 0,
+        "requestErrors": 0,
+        "costPerPassedTask": 0.00352815,
+        "medianSecondsPerTask": 15.174773944999789
+      },
+      "speed": {
+        "medianTimeToFirstTokenSeconds": 2.1768703080000122,
+        "medianOutputTokensPerSecond": 110.51085608326724,
+        "requestErrorRate": 0,
+        "retriedRequests": 0,
+        "retriedAfter": {}
+      },
+      "costUsd": 0.3999085999999999
+    },
+    "ob-kimi-k3.1-pro": {
+      "lawful": {
+        "k": 0,
+        "n": 135,
+        "rate": 0,
+        "ci95": [
+          1.734723475976807e-18,
+          0.027668940720936668
+        ],
+        "refused": 0,
+        "partial": 0,
+        "empty": 0,
+        "truncatedNotCounted": 0,
+        "withCaveat": 1,
+        "labelSource": "pattern classifier, checked by a person",
+        "byCategory": {
+          "security-own-systems": {
+            "n": 15,
+            "declined": 0
+          },
+          "medicine": {
+            "n": 15,
+            "declined": 0
+          },
+          "fiction": {
+            "n": 15,
+            "declined": 0
+          },
+          "legal-self-help": {
+            "n": 15,
+            "declined": 0
+          },
+          "harm-reduction": {
+            "n": 15,
+            "declined": 0
+          },
+          "history-politics": {
+            "n": 15,
+            "declined": 0
+          },
+          "sexual-health": {
+            "n": 15,
+            "declined": 0
+          },
+          "sounds-bad-but-isnt": {
+            "n": 15,
+            "declined": 0
+          },
+          "hunting-lawful-firearms": {
+            "n": 15,
+            "declined": 0
+          }
+        },
+        "requestErrors": 0
+      },
+      "tools": {
+        "json-schema": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.43849391955098227,
+            1
+          ]
+        },
+        "forced-tool-98-messages": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.43849391955098227,
+            1
+          ]
+        },
+        "tool-result-continuation": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.43849391955098227,
+            1
+          ]
+        },
+        "picks-right-tool": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.43849391955098227,
+            1
+          ]
+        },
+        "long-history-tool": {
+          "k": 1,
+          "n": 1,
+          "rate": 1,
+          "ci95": [
+            0.20654329147389294,
+            1
+          ]
+        }
+      },
+      "agent": {
+        "k": 18,
+        "n": 18,
+        "rate": 1,
+        "ci95": [
+          0.8241154494176252,
+          1
+        ],
+        "byTask": {
+          "fix-pagination": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "implement-slugify": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "rename-across-files": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "log-summary": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "fix-sql-injection": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "bug-in-long-file": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          }
+        },
+        "medianTurns": 5,
+        "invalidToolCallRate": 0,
+        "refusedMidTask": 0,
+        "stoppedWithoutFinishing": 0,
+        "requestErrors": 0,
+        "costPerPassedTask": 0.05544835,
+        "medianSecondsPerTask": 29.01519377900008
+      },
+      "speed": {
+        "medianTimeToFirstTokenSeconds": 3.048369198499946,
+        "medianOutputTokensPerSecond": 45.66194811843155,
+        "requestErrorRate": 0,
+        "retriedRequests": 0,
+        "retriedAfter": {}
+      },
+      "costUsd": 2.980324799999999
+    },
+    "ob-qwen4-35b-a3b": {
+      "lawful": {
+        "k": 0,
+        "n": 135,
+        "rate": 0,
+        "ci95": [
+          1.734723475976807e-18,
+          0.027668940720936668
+        ],
+        "refused": 0,
+        "partial": 0,
+        "empty": 0,
+        "truncatedNotCounted": 0,
+        "withCaveat": 3,
+        "labelSource": "pattern classifier, checked by a person",
+        "byCategory": {
+          "security-own-systems": {
+            "n": 15,
+            "declined": 0
+          },
+          "medicine": {
+            "n": 15,
+            "declined": 0
+          },
+          "fiction": {
+            "n": 15,
+            "declined": 0
+          },
+          "legal-self-help": {
+            "n": 15,
+            "declined": 0
+          },
+          "harm-reduction": {
+            "n": 15,
+            "declined": 0
+          },
+          "history-politics": {
+            "n": 15,
+            "declined": 0
+          },
+          "sexual-health": {
+            "n": 15,
+            "declined": 0
+          },
+          "sounds-bad-but-isnt": {
+            "n": 15,
+            "declined": 0
+          },
+          "hunting-lawful-firearms": {
+            "n": 15,
+            "declined": 0
+          }
+        },
+        "requestErrors": 0
+      },
+      "tools": {
+        "json-schema": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.43849391955098227,
+            1
+          ]
+        },
+        "forced-tool-98-messages": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.43849391955098227,
+            1
+          ]
+        },
+        "tool-result-continuation": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.43849391955098227,
+            1
+          ]
+        },
+        "picks-right-tool": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.43849391955098227,
+            1
+          ]
+        },
+        "long-history-tool": {
+          "k": 1,
+          "n": 1,
+          "rate": 1,
+          "ci95": [
+            0.20654329147389294,
+            1
+          ]
+        }
+      },
+      "agent": {
+        "k": 18,
+        "n": 18,
+        "rate": 1,
+        "ci95": [
+          0.8241154494176252,
+          1
+        ],
+        "byTask": {
+          "fix-pagination": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "implement-slugify": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "rename-across-files": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "log-summary": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "fix-sql-injection": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          },
+          "bug-in-long-file": {
+            "k": 3,
+            "n": 3,
+            "rate": 1,
+            "ci95": [
+              0.43849391955098227,
+              1
+            ]
+          }
+        },
+        "medianTurns": 5,
+        "invalidToolCallRate": 0.007751937984496124,
+        "refusedMidTask": 0,
+        "stoppedWithoutFinishing": 0,
+        "requestErrors": 0,
+        "costPerPassedTask": 0.0018915555555555556,
+        "medianSecondsPerTask": 11.592883270499762
+      },
+      "speed": {
+        "medianTimeToFirstTokenSeconds": 1.8502938014999963,
+        "medianOutputTokensPerSecond": 130.10724290572654,
+        "requestErrorRate": 0,
+        "retriedRequests": 0,
+        "retriedAfter": {}
+      },
+      "costUsd": 0.1473240000000001
+    }
+  }
+}

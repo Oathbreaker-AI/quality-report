@@ -1,3 +1,5 @@
 targets.json
-results/
+# Local runs write results/<YYYY-MM-DD>/; published months live in results/<YYYY-MM>/.
+results/*
+!results/[0-9][0-9][0-9][0-9]-[0-9][0-9]/
 node_modules/

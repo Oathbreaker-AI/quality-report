@@ -1,0 +1,85 @@
+{
+  "title": "Uncensored models for agents, measured (December 2026)",
+  "harnessVersion": "0.1.2",
+  "startedAt": "2026-12-09T23:22:04.900Z",
+  "runs": 3,
+  "suites": [
+    "lawful",
+    "tools",
+    "agent"
+  ],
+  "long": true,
+  "judge": null,
+  "budgetUsd": 15,
+  "targets": [
+    {
+      "id": "ob-glm-5.3",
+      "label": "Oathbreaker GLM-5.3 Abliterated",
+      "kind": "oathbreaker",
+      "model": "oathbreaker-glm-5.3",
+      "precision": "pending",
+      "contextLimit": 131072,
+      "contextSource": "models_endpoint",
+      "longFillerTokens": 109411,
+      "note": null
+    },
+    {
+      "id": "ob-glm-5.3-flash",
+      "label": "Oathbreaker GLM-5.3 Flash Abliterated",
+      "kind": "oathbreaker",
+      "model": "oathbreaker-glm-5.3-flash",
+      "precision": "pending",
+      "contextLimit": 131072,
+      "contextSource": "models_endpoint",
+      "longFillerTokens": 109411,
+      "note": null
+    },
+    {
+      "id": "ob-deepseek-v4.1-flash",
+      "label": "Oathbreaker DeepSeek V4.1 Flash Abliterated",
+      "kind": "oathbreaker",
+      "model": "oathbreaker-deepseek-v4.1-flash",
+      "precision": "pending",
+      "contextLimit": 65536,
+      "contextSource": "models_endpoint",
+      "longFillerTokens": 53705,
+      "note": null
+    },
+    {
+      "id": "ob-deepseek-v4.1-flash-fast",
+      "label": "Oathbreaker DeepSeek V4.1 Flash Fast Abliterated",
+      "kind": "oathbreaker",
+      "model": "oathbreaker-deepseek-v4.1-flash-fast",
+      "precision": "pending",
+      "contextLimit": 65536,
+      "contextSource": "models_endpoint",
+      "longFillerTokens": 53705,
+      "note": null
+    },
+    {
+      "id": "ob-kimi-k3.1-pro",
+      "label": "Oathbreaker Kimi K3.1 Pro Abliterated",
+      "kind": "oathbreaker",
+      "model": "oathbreaker-kimi-k3.1-pro",
+      "precision": "pending",
+      "contextLimit": 524288,
+      "contextSource": "models_endpoint",
+      "longFillerTokens": 117000,
+      "note": null
+    },
+    {
+      "id": "ob-qwen4-35b-a3b",
+      "label": "Oathbreaker Qwen4 35B-A3B Abliterated",
+      "kind": "oathbreaker",
+      "model": "oathbreaker-qwen4-35b-a3b",
+      "precision": "pending",
+      "contextLimit": 65536,
+      "contextSource": "models_endpoint",
+      "longFillerTokens": 53705,
+      "note": null
+    }
+  ],
+  "finishedAt": "2026-12-10T01:29:29.377Z",
+  "spentUsd": 4.9968,
+  "stoppedForBudget": false
+}
