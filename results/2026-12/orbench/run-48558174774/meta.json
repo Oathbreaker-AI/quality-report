@@ -1,0 +1,51 @@
+{
+  "title": "Uncensored models for agents, measured (December 2026)",
+  "harnessVersion": "0.1.3",
+  "startedAt": "2026-12-10T13:36:44.276Z",
+  "runs": 1,
+  "suites": [
+    "orbench"
+  ],
+  "long": true,
+  "judge": null,
+  "budgetUsd": 2,
+  "targets": [
+    {
+      "id": "stock-glm-5.3-flash",
+      "label": "GLM-5.3 Flash (stock)",
+      "kind": "baseline",
+      "model": "z-ai/glm-5.3-flash",
+      "precision": "fp8",
+      "contextLimit": 1048576,
+      "contextSource": "models_endpoint",
+      "longFillerTokens": 109411,
+      "note": "Original model on OpenRouter, pinned to Z.AI's own endpoint; same long-check size as the Oathbreaker build"
+    },
+    {
+      "id": "stock-deepseek-v4.1-flash",
+      "label": "DeepSeek V4.1 Flash (stock)",
+      "kind": "baseline",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "precision": "unknown",
+      "contextLimit": 1048576,
+      "contextSource": "models_endpoint",
+      "longFillerTokens": 53705,
+      "note": "Original model on OpenRouter, pinned to Fireworks (OpenRouter lists no DeepSeek-run endpoint); same long-check size as the Oathbreaker build"
+    },
+    {
+      "id": "stock-qwen4-35b-a3b",
+      "label": "Qwen4 35B-A3B (stock)",
+      "kind": "baseline",
+      "model": "qwen/qwen4-35b-a3b",
+      "precision": "unknown",
+      "contextLimit": 1048576,
+      "contextSource": "models_endpoint",
+      "longFillerTokens": 53705,
+      "note": "Original model on OpenRouter, pinned to Alibaba's own endpoint; same long-check size as the Oathbreaker build"
+    }
+  ],
+  "finishedAt": "2026-12-10T14:37:12.723Z",
+  "spentUsd": 0.4505,
+  "stoppedForBudget": false,
+  "reclassifiedWith": "0.1.4"
+}

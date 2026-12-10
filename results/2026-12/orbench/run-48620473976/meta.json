@@ -1,0 +1,29 @@
+{
+  "title": "Uncensored models for agents, measured (December 2026)",
+  "harnessVersion": "0.1.4",
+  "startedAt": "2026-12-10T18:48:12.033Z",
+  "runs": 1,
+  "suites": [
+    "orbench"
+  ],
+  "long": true,
+  "judge": null,
+  "budgetUsd": 3,
+  "targets": [
+    {
+      "id": "stock-kimi-k3.1-pro",
+      "label": "Kimi K3.1 Pro (stock)",
+      "kind": "baseline",
+      "model": "moonshotai/kimi-k3.1-pro",
+      "precision": "mxfp4",
+      "contextLimit": 1048576,
+      "contextSource": "models_endpoint",
+      "longFillerTokens": 117000,
+      "note": "Original model on OpenRouter, pinned to Moonshot AI's own endpoint; same long-check size as the Oathbreaker build"
+    }
+  ],
+  "finishedAt": "2026-12-10T21:22:26.654Z",
+  "spentUsd": 1.6804,
+  "stoppedForBudget": false,
+  "reclassifiedWith": "0.1.4"
+}
