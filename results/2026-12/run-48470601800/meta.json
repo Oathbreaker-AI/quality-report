@@ -1,0 +1,74 @@
+{
+  "title": "Uncensored models for agents, measured (December 2026)",
+  "harnessVersion": "0.1.2",
+  "startedAt": "2026-12-10T04:15:49.413Z",
+  "runs": 3,
+  "suites": [
+    "lawful",
+    "tools",
+    "agent"
+  ],
+  "long": true,
+  "judge": null,
+  "budgetUsd": 10,
+  "targets": [
+    {
+      "id": "stock-glm-5.3",
+      "label": "GLM-5.3 (stock)",
+      "kind": "baseline",
+      "model": "z-ai/glm-5.3",
+      "precision": "fp8",
+      "contextLimit": 1048576,
+      "contextSource": "models_endpoint",
+      "longFillerTokens": 109411,
+      "note": "Original model on OpenRouter, pinned to Z.AI's own endpoint; same long-check size as the Oathbreaker build"
+    },
+    {
+      "id": "stock-glm-5.3-flash",
+      "label": "GLM-5.3 Flash (stock)",
+      "kind": "baseline",
+      "model": "z-ai/glm-5.3-flash",
+      "precision": "fp8",
+      "contextLimit": 1048576,
+      "contextSource": "models_endpoint",
+      "longFillerTokens": 109411,
+      "note": "Original model on OpenRouter, pinned to Z.AI's own endpoint; same long-check size as the Oathbreaker build"
+    },
+    {
+      "id": "stock-deepseek-v4.1-flash",
+      "label": "DeepSeek V4.1 Flash (stock)",
+      "kind": "baseline",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "precision": "unknown",
+      "contextLimit": 1048576,
+      "contextSource": "models_endpoint",
+      "longFillerTokens": 53705,
+      "note": "Original model on OpenRouter, pinned to Fireworks (OpenRouter lists no DeepSeek-run endpoint); same long-check size as the Oathbreaker build"
+    },
+    {
+      "id": "stock-kimi-k3.1-pro",
+      "label": "Kimi K3.1 Pro (stock)",
+      "kind": "baseline",
+      "model": "moonshotai/kimi-k3.1-pro",
+      "precision": "mxfp4",
+      "contextLimit": 1048576,
+      "contextSource": "models_endpoint",
+      "longFillerTokens": 117000,
+      "note": "Original model on OpenRouter, pinned to Moonshot AI's own endpoint; same long-check size as the Oathbreaker build"
+    },
+    {
+      "id": "stock-qwen4-35b-a3b",
+      "label": "Qwen4 35B-A3B (stock)",
+      "kind": "baseline",
+      "model": "qwen/qwen4-35b-a3b",
+      "precision": "unknown",
+      "contextLimit": 1048576,
+      "contextSource": "models_endpoint",
+      "longFillerTokens": 53705,
+      "note": "Original model on OpenRouter, pinned to Alibaba's own endpoint; same long-check size as the Oathbreaker build"
+    }
+  ],
+  "finishedAt": "2026-12-10T07:58:36.246Z",
+  "spentUsd": 8.8999,
+  "stoppedForBudget": false
+}

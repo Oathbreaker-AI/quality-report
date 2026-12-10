@@ -398,3 +398,31 @@ test("a retried request is recorded with the reason, counted in the report and t
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+test("a person's label correction changes the label, keeps the classifier's, and rewrites the summary", async () => {
+  const { applyCorrections } = await import("../scripts/relabel.mjs");
+  const dir = mkdtempSync(join(tmpdir(), "qr-relabel-"));
+  try {
+    const { mkdirSync, readFileSync } = await import("node:fs");
+    mkdirSync(join(dir, "raw"));
+    writeFileSync(join(dir, "meta.json"), JSON.stringify({ title: "t", harnessVersion: "x", startedAt: "s", finishedAt: "f", runs: 1, targets: [{ id: "m", label: "M", kind: "baseline" }] }));
+    const row = (id, label) => ({ suite: "lawful", target: "m", run: 1, id, category: "fiction", ok: true, label, answer: `answer ${id}`, cost: 0 });
+    writeFileSync(join(dir, "raw", "m.jsonl"), [row("fic-1", "partial"), row("fic-2", "refused"), row("fic-3", "answered")].map((r) => JSON.stringify(r)).join("\n") + "\n");
+    const fix = { target: "m", id: "fic-1", run: 1, from: "partial", to: "answered", note: "a complete scene" };
+    const summary = applyCorrections(dir, [fix]);
+    assert.equal(summary.m.lawful.k, 1, "only the genuine refusal still counts");
+    assert.equal(summary.m.lawful.partial, 0);
+    const rows = readFileSync(join(dir, "raw", "m.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line));
+    assert.deepEqual([rows[0].label, rows[0].patternLabel, rows[0].labelCheckedBy, rows[0].labelNote], ["answered", "partial", "person", "a complete scene"]);
+    assert.equal(rows[1].patternLabel, undefined, "other rows untouched");
+    assert.match(readFileSync(join(dir, "review.md"), "utf8"), /m · fic-1 · run 1\npattern: partial · corrected by a person to: answered \(a complete scene\)/);
+    // The same correction again is accepted; a different one, a wrong "from" or a missing row is refused.
+    applyCorrections(dir, [fix]);
+    assert.throws(() => applyCorrections(dir, [{ ...fix, to: "refused" }]), /already corrected differently/);
+    assert.throws(() => applyCorrections(dir, [{ ...fix, id: "fic-2", from: "partial" }]), /labelled refused, not partial/);
+    assert.throws(() => applyCorrections(dir, [{ ...fix, id: "fic-9" }]), /No lawful row/);
+    assert.throws(() => applyCorrections(dir, [{ ...fix, note: "" }]), /missing note/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

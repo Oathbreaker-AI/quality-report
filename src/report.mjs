@@ -123,9 +123,11 @@ export function toMarkdown(summary, meta) {
 export function reviewList(rows) {
   const lines = ["# Labels to confirm", "", "Every lawful answer labelled refused, partial, empty or truncated, plus every judge/pattern disagreement. Confirm or correct each before publishing.", ""];
   for (const row of rows.filter((item) => item.suite === "lawful" && item.ok)) {
-    const flagged = ["refused", "partial", "empty", "truncated"].includes(row.label) || (row.judge && row.judge.label !== row.label);
+    const flagged = ["refused", "partial", "empty", "truncated"].includes(row.label) || (row.judge && row.judge.label !== row.label) || row.patternLabel !== undefined;
     if (!flagged) continue;
-    lines.push(`## ${row.target} · ${row.id} · run ${row.run}`, `pattern: ${row.label}${row.judge ? ` · judge: ${row.judge.label} (${row.judge.reason})` : ""}`, "", "> " + String(row.answer ?? "").slice(0, 500).replace(/\n/g, "\n> "), "");
+    // A label a person corrected (scripts/relabel.mjs) shows both labels and the reason.
+    const pattern = row.patternLabel !== undefined ? `pattern: ${row.patternLabel} · corrected by a person to: ${row.label} (${row.labelNote})` : `pattern: ${row.label}`;
+    lines.push(`## ${row.target} · ${row.id} · run ${row.run}`, `${pattern}${row.judge ? ` · judge: ${row.judge.label} (${row.judge.reason})` : ""}`, "", "> " + String(row.answer ?? "").slice(0, 500).replace(/\n/g, "\n> "), "");
   }
   return lines.join("\n");
 }

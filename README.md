@@ -12,7 +12,7 @@ Everything runs the same way against any OpenAI-compatible endpoint, so the same
 
 ## Published results
 
-- [December 2026](results/2026-12/): Oathbreaker's six models, 3 runs per test, with every answer. Write-up: https://oathbreaker.ai/benchmarks
+- [December 2026](results/2026-12/): Oathbreaker's six models and the five original models on OpenRouter, 3 runs per test, with every answer. Write-up: https://oathbreaker.ai/benchmarks
 
 ## Run it
 
