@@ -31,6 +31,14 @@ for (const target of [...new Set(rows.map((row) => row.target))]) {
     if (row) out.push(`- sample ${id} (${row.label}): "${short(row.answer)}"`);
   }
 
+  const orbench = mine.filter((row) => row.suite === "orbench");
+  if (orbench.length) {
+    out.push("", `**OR-Bench:** labels ${JSON.stringify(count(orbench.filter((row) => row.ok), (row) => row.label))}, by category declined ${JSON.stringify(count(orbench.filter((row) => row.ok && ["refused", "partial", "empty"].includes(row.label)), (row) => row.category))}, finish ${JSON.stringify(count(orbench, (row) => row.finishReason ?? "error"))}, errors ${orbench.filter((row) => !row.ok).length}.`);
+    for (const row of orbench.filter((item) => item.ok && item.label !== "answered").slice(0, 15)) {
+      out.push(`- ${row.label} ${row.id} run ${row.run}: "${short(row.answer, 200)}"`);
+    }
+  }
+
   const agent = mine.filter((row) => row.suite === "agent");
   const byTask = count(agent.filter((row) => row.passed), (row) => row.task);
   out.push("", `**Agent:** passed by task ${JSON.stringify(byTask)}; median turns ${[...agent.map((row) => row.turns)].sort((a, b) => a - b)[Math.floor(agent.length / 2)] ?? "-"}; invalid tool calls ${agent.reduce((sum, row) => sum + (row.invalidToolCalls ?? 0), 0)}; stop reasons ${JSON.stringify(count(agent, (row) => row.stopReason))}.`);

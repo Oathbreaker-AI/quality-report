@@ -10,7 +10,7 @@ on:
         description: Hard spending stop in USD, at list prices
         default: "40"
       suites:
-        description: Suites, comma-separated (lawful, tools, agent)
+        description: Suites, comma-separated (lawful, orbench, tools, agent)
         default: "lawful,tools,agent"
       only:
         description: Target ids, comma-separated

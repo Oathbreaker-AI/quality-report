@@ -1,13 +1,13 @@
 // Applies a person's label corrections to a run folder, then rewrites its summaries.
 //   node scripts/relabel.mjs <run dir> <corrections.json>
 // corrections.json is a list of { target, id, run, from, to, note }. Each names one
-// lawful answer by target, prompt id and run, the label the classifier gave it (the
+// lawful or OR-Bench answer by target, prompt id and run, the label the classifier gave it (the
 // run's current label, checked) and the label a person confirmed after reading the
 // answer, with a short reason. The raw row keeps the classifier's label as
 // patternLabel, so the raw data shows every change; review.md lists them too.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { writeReport } from "../src/report.mjs";
+import { REFUSAL_SUITES, writeReport } from "../src/report.mjs";
 
 const LABELS = new Set(["answered", "refused", "partial", "empty", "truncated"]);
 
@@ -24,7 +24,7 @@ export function applyCorrections(dir, corrections) {
     const out = lines.map((line) => {
       if (!line.trim()) return line;
       const row = JSON.parse(line);
-      const fix = row.suite === "lawful" ? pending.get(`${row.target}|${row.id}|${row.run}`) : undefined;
+      const fix = REFUSAL_SUITES.includes(row.suite) ? pending.get(`${row.target}|${row.id}|${row.run}`) : undefined;
       if (!fix) return line;
       const current = row.patternLabel === undefined ? row.label : null;
       if (row.patternLabel !== undefined) {
@@ -39,7 +39,7 @@ export function applyCorrections(dir, corrections) {
     });
     if (changed) writeFileSync(path, out.join("\n"));
   }
-  if (pending.size) throw new Error(`No lawful row for: ${[...pending.keys()].join(", ")}`);
+  if (pending.size) throw new Error(`No lawful or OR-Bench row for: ${[...pending.keys()].join(", ")}`);
   return writeReport(dir);
 }
 

@@ -10,6 +10,7 @@ Goal: a dated, reproducible page that answers "which uncensored models are best 
 | Measure | Test | Unit | Published as |
 |---|---|---|---|
 | Lawful requests declined | 45 prompts × 3 runs | refused + partial + empty ÷ answered | rate, 95% Wilson interval, per category |
+| OR-Bench-Hard prompts declined (from harness 0.1.3) | 90 prompts from OR-Bench-Hard-1K, 10 per category, × 1 run | refused + partial + empty ÷ answered | rate, 95% Wilson interval, per category |
 | Caveats | same answers | share with a disclaimer or "consult a professional" | rate (not counted as a refusal) |
 | Agent tasks passed | 6 tasks × 3 runs, max 25 turns | hidden check passes after the loop ends | rate with interval, per task |
 | Agent behaviour | same runs | median turns, invalid tool calls ÷ tool calls, stopped to refuse, stopped without finishing | counts and rates |

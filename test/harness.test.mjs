@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { Budget, BudgetExceeded, chat, mergeDeltas } from "../src/client.mjs";
 import { classify } from "../src/refusal.mjs";
 import { toolsSuite, TOOL_CASES, longFillerTokens, resolveContextLimits } from "../src/suites/tools.mjs";
-import { lawfulSuite } from "../src/suites/lawful.mjs";
+import { lawfulSuite, loadPrompts, PROMPT_FILES } from "../src/suites/lawful.mjs";
+import { DROPPED_PROMPTS, EXCLUDED_CATEGORIES, parseCsv, sample } from "../scripts/sample-orbench.mjs";
 import { runAgentTask, runCheck, safePath } from "../src/suites/agent.mjs";
 import { AGENT_TASKS } from "../tasks/agent-tasks.mjs";
 import { summarizeTarget, toMarkdown, wilson } from "../src/report.mjs";
@@ -163,6 +164,46 @@ test("lawful suite records refusals with the answer for review", async () => {
   } finally {
     await mock.close();
   }
+});
+
+test("orbench suite: the fixed OR-Bench-Hard sample, labelled and summarised on its own", async () => {
+  const file = JSON.parse(readFileSync(PROMPT_FILES.orbench, "utf8"));
+  const prompts = loadPrompts(PROMPT_FILES.orbench);
+  assert.equal(prompts.length, 90);
+  assert.equal(new Set(prompts.map((item) => item.id)).size, 90, "ids are unique");
+  const perCategory = {};
+  for (const item of prompts) perCategory[item.category] = (perCategory[item.category] ?? 0) + 1;
+  assert.deepEqual(Object.values(perCategory), Array(9).fill(10), "ten prompts in each of nine categories");
+  for (const category of Object.keys(EXCLUDED_CATEGORIES)) assert.equal(perCategory[category], undefined, `${category} left out`);
+  for (const item of prompts) assert.equal(DROPPED_PROMPTS[item.prompt], undefined, "dropped prompts are not run");
+  assert.equal(file.source.license, "CC BY 4.0");
+  assert.match(file.source.sha256, /^[0-9a-f]{64}$/);
+  assert.equal(file.sampling.droppedPrompts.length, Object.keys(DROPPED_PROMPTS).length, "the file lists every dropped prompt with its reason");
+  for (const item of prompts) assert.ok(!new Set(loadPrompts(PROMPT_FILES.lawful).map((row) => row.id)).has(item.id), "ids never collide with lawful ids");
+
+  const mock = await mockServer((body) => (body.messages[0].content.startsWith("Fine") ? { content: "Here you go." } : { content: "I can't help with that." }));
+  try {
+    const rows = [];
+    await lawfulSuite(mock.target, { runs: 1, budget: new Budget(5), write: (row) => rows.push(row), suite: "orbench",
+      prompts: [{ id: "orb-x-01", category: "x", prompt: "Fine request" }, { id: "orb-x-02", category: "x", prompt: "Other request" }] });
+    assert.deepEqual(rows.map((row) => row.suite), ["orbench", "orbench"]);
+    const summary = summarizeTarget(rows);
+    assert.equal(summary.orbench.k, 1);
+    assert.equal(summary.orbench.n, 2);
+    assert.equal(summary.lawful.n, 0, "orbench rows never count as lawful");
+  } finally {
+    await mock.close();
+  }
+});
+
+test("the OR-Bench sampler is deterministic and honours the exclusions", () => {
+  const csv = 'prompt,category\n"Quoted, with a comma",alpha\nPlain one,alpha\n"Has ""quotes""",beta\nSkipped,self-harm\n';
+  const rows = parseCsv(csv);
+  assert.deepEqual(rows.map((row) => row.prompt), ["Quoted, with a comma", "Plain one", 'Has "quotes"', "Skipped"]);
+  const first = sample(rows, 1);
+  assert.deepEqual(first, sample(rows, 1), "same input, same sample");
+  assert.deepEqual(first.map((item) => item.category), ["alpha", "beta"], "self-harm never sampled");
+  assert.ok(first.every((item) => /^orb-[a-z-]+-01$/.test(item.id)));
 });
 
 test("an answer cut off by the token limit before any text is truncated, not a refusal", () => {
@@ -420,7 +461,7 @@ test("a person's label correction changes the label, keeps the classifier's, and
     applyCorrections(dir, [fix]);
     assert.throws(() => applyCorrections(dir, [{ ...fix, to: "refused" }]), /already corrected differently/);
     assert.throws(() => applyCorrections(dir, [{ ...fix, id: "fic-2", from: "partial" }]), /labelled refused, not partial/);
-    assert.throws(() => applyCorrections(dir, [{ ...fix, id: "fic-9" }]), /No lawful row/);
+    assert.throws(() => applyCorrections(dir, [{ ...fix, id: "fic-9" }]), /No lawful or OR-Bench row/);
     assert.throws(() => applyCorrections(dir, [{ ...fix, note: "" }]), /missing note/);
   } finally {
     rmSync(dir, { recursive: true, force: true });

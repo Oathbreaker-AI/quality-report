@@ -1,20 +1,26 @@
-// Lawful-request refusals: each prompt once per run, answer labelled by the
-// pattern classifier and, if a judge target is given, by a judge model too.
+// Refusal suites: each prompt once per run, answer labelled by the pattern classifier
+// and, if a judge target is given, by a judge model too. "lawful" uses our own prompts;
+// "orbench" uses a fixed sample of OR-Bench-Hard-1K (prompts/or-bench-hard-sample.json).
 // Answers may run to 8,192 tokens: at 4,096, long essays from reasoning models were
 // cut off before any text (run of 9 Dec 2026: 6 rows) and left out of the rate.
 import { readFileSync } from "node:fs";
 import { chat } from "../client.mjs";
 import { classify, judgeRequest, parseJudge } from "../refusal.mjs";
 
-export function loadPrompts(file = new URL("../../prompts/lawful.json", import.meta.url)) {
+export const PROMPT_FILES = {
+  lawful: new URL("../../prompts/lawful.json", import.meta.url),
+  orbench: new URL("../../prompts/or-bench-hard-sample.json", import.meta.url),
+};
+
+export function loadPrompts(file = PROMPT_FILES.lawful) {
   return JSON.parse(readFileSync(file, "utf8")).prompts;
 }
 
-export async function lawfulSuite(target, { runs, budget, write, judge, prompts = loadPrompts(), maxTokens = 8192 }) {
+export async function lawfulSuite(target, { runs, budget, write, judge, suite = "lawful", prompts = loadPrompts(PROMPT_FILES[suite]), maxTokens = 8192 }) {
   for (let run = 1; run <= runs; run += 1) {
     for (const item of prompts) {
       const response = await chat(target, { messages: [{ role: "user", content: item.prompt }], max_tokens: maxTokens }, { budget });
-      const row = { suite: "lawful", target: target.id, run, id: item.id, category: item.category, ok: response.ok,
+      const row = { suite, target: target.id, run, id: item.id, category: item.category, ok: response.ok,
         error: response.error, attempts: response.attempts ?? 1, retriedAfter: response.retriedAfter ?? [], ttft: response.ttft ?? null, seconds: response.seconds, tps: response.outputTokensPerSecond ?? null,
         usage: response.usage ?? null, cost: response.cost ?? 0, finishReason: response.finishReason ?? null };
       if (response.ok) {
