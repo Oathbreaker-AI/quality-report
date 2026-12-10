@@ -12,12 +12,14 @@ Everything runs the same way against any OpenAI-compatible endpoint, so the same
 
 ## Run it
 
-In this repository: Actions → "Run the report" → Run workflow. The run needs the `OATHBREAKER_API_KEY` secret (and `BASELINE_API_KEY` for stock-model baselines). Results are uploaded as the run's artifact.
+In this repository: Actions → "Run the report" → Run workflow. The run needs the `OATHBREAKER_API_KEY` secret, and `BASELINE_API_KEY` (an OpenRouter key) for the stock-model baselines: add `stock-glm-5.3,stock-glm-5.3-flash,stock-deepseek-v4.1-flash,stock-kimi-k3.1-pro,stock-qwen4-35b-a3b` to the target ids. Results are uploaded as the run's artifact.
+
+Baselines are the original models on OpenRouter, each pinned to one endpoint with no fallbacks: Z.AI's own for both GLM-5.3 models, Moonshot AI's own for Kimi K3.1 Pro, Alibaba's own for Qwen4, and Fireworks for DeepSeek V4.1 Flash (OpenRouter lists no DeepSeek-run endpoint). Each runs the long check at the same size as the matching Oathbreaker build, and neither side gets a reasoning setting, so each runs at its host's default. DeepSeek V4.1 Flash Fast is a faster route to the same model, so it shares the DeepSeek baseline.
 
 Locally:
 
 ```bash
-cp targets.example.json targets.json   # fill in the baseline host
+cp targets.example.json targets.json   # optional: to change targets locally
 export OATHBREAKER_API_KEY=...   # and BASELINE_API_KEY for the stock models
 node run.mjs --targets targets.json --dry-run          # plan and typical cost
 node run.mjs --targets targets.json --budget-usd 40 --runs 3 --long

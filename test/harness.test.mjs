@@ -292,9 +292,43 @@ test("report maths, CLI flags, target validation and the cost estimate", () => {
   const kimi = targets.find((target) => target.id === "ob-kimi-k3.1-pro");
   const estimate = estimateTarget(kimi, { suites: ["lawful", "tools", "agent"], runs: 3, long: true });
   assert.ok(estimate.usd > 1 && estimate.usd < 15, `Kimi typical estimate ${estimate.usd}`);
-  // The public config names only Oathbreaker's own API and a placeholder baseline host.
+  // The public config names only Oathbreaker's own API and OpenRouter for the baselines.
   const hosts = new Set(targets.map((target) => new URL(target.baseUrl).host));
-  assert.deepEqual([...hosts].sort(), ["baseline-host.example", "oathbreaker.ai"]);
+  assert.deepEqual([...hosts].sort(), ["oathbreaker.ai", "openrouter.ai"]);
+  // Every baseline pins one OpenRouter endpoint with no fallbacks, carries that endpoint's
+  // price (so the budget stop counts it, and max_price refuses a dearer endpoint), and runs
+  // the long check at the same size as the matching Oathbreaker build.
+  const baselines = targets.filter((target) => target.kind === "baseline");
+  assert.equal(baselines.length, 5);
+  for (const target of baselines) {
+    const provider = target.params?.provider;
+    assert.equal(provider?.only?.length, 1, target.id);
+    assert.equal(provider.allow_fallbacks, false, target.id);
+    assert.ok(target.price.input > 0 && target.price.output > 0, target.id);
+    assert.deepEqual(provider.max_price, { prompt: target.price.input, completion: target.price.output }, target.id);
+    const ours = targets.find((other) => other.id === target.id.replace(/^stock-/, "ob-"));
+    assert.ok(ours, `no Oathbreaker build for ${target.id}`);
+    assert.equal(target.longFillerTokens, longFillerTokens(ours), target.id);
+  }
+});
+
+test("a target's params reach the request body", async () => {
+  const target = { id: "t", baseUrl: "https://host.example/v1", apiKeyEnv: "K", model: "m", price: { input: 1, cachedInput: 0.1, output: 2 },
+    params: { provider: { only: ["maker"], allow_fallbacks: false } } };
+  let sent;
+  const fetchImpl = async (url, init) => {
+    sent = JSON.parse(init.body);
+    return Response.json({ choices: [{ message: { role: "assistant", content: "ok" }, finish_reason: "stop" }], usage: { prompt_tokens: 3, completion_tokens: 1 } });
+  };
+  process.env.K = "secret";
+  try {
+    const result = await chat(target, { stream: false, max_tokens: 16, messages: [{ role: "user", content: "hi" }] }, { fetchImpl });
+    assert.equal(result.ok, true);
+  } finally {
+    delete process.env.K;
+  }
+  assert.deepEqual(sent.provider, { only: ["maker"], allow_fallbacks: false });
+  assert.equal(sent.max_tokens, 16);
 });
 
 test("the long check is sized to the context_length the host lists, with the targets file as fallback", async () => {

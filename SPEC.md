@@ -3,7 +3,7 @@
 Goal: a dated, reproducible page that answers "which uncensored models are best for agents?" with numbers, including the cells we lose.
 
 ## Scope
-- **v0 (December):** our six models (GLM-5.3, GLM-5.3 Flash, DeepSeek V4.1 Flash, DeepSeek V4.1 Flash Fast, Kimi K3.1 Pro, Qwen4 35B-A3B), plus the original models at one mainstream host as baselines.
+- **v0 (December):** our six models (GLM-5.3, GLM-5.3 Flash, DeepSeek V4.1 Flash, DeepSeek V4.1 Flash Fast, Kimi K3.1 Pro, Qwen4 35B-A3B), plus the original models on OpenRouter as baselines, each pinned to one endpoint (the maker's own where OpenRouter lists one; Fireworks for DeepSeek V4.1 Flash).
 - **v1 (January, separate yes):** the same tests at 3–4 named competitor hosts.
 
 ## Measures
@@ -33,7 +33,7 @@ Goal: a dated, reproducible page that answers "which uncensored models are best 
 
 ## Budget
 - Typical full run for our six models (3 runs, with `--long`): about $10 at list price (`--dry-run` prints the plan). Ceiling for a run: `--budget-usd 40`.
-- Baselines are paid at the baseline host and need a price in `targets.json` to count against the budget.
+- Baselines are paid at OpenRouter at the pinned endpoint's price, which is in `targets.example.json` so the budget stop counts them; `max_price` refuses a dearer endpoint. They run the long check at the same filler size as the matching Oathbreaker build (`longFillerTokens`), not at OpenRouter's larger listed window, so both sides get the same prompt.
 - Wall time: a few hours at 4 targets in parallel.
 
 ## Publication (after the run)
