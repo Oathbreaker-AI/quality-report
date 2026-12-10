@@ -1,4 +1,4 @@
-# Uncensored models for agents, measured
+# Uncensored LLM quality report: refusals, tool calls and agent tasks
 
 A small, dependency-free harness (Node 20+) that measures what matters when an abliterated or uncensored model runs inside a coding agent:
 
@@ -14,6 +14,7 @@ Everything runs the same way against any OpenAI-compatible endpoint, so the same
 ## Published results
 
 - [December 2026](results/2026-12/): Oathbreaker's six models and the five original models on OpenRouter, 3 runs per test, with every answer. Write-up: https://oathbreaker.ai/benchmarks
+- The same answers as a Hugging Face dataset, ready for `load_dataset`: [Oathbreaker-AI/uncensored-llm-benchmark](https://huggingface.co/datasets/Oathbreaker-AI/uncensored-llm-benchmark)
 
 ## Run it
 
