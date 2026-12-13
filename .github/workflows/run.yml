@@ -15,6 +15,9 @@ on:
       only:
         description: Target ids, comma-separated
         default: "ob-glm-5.3,ob-glm-5.3-flash,ob-deepseek-v4.1-flash,ob-deepseek-v4.1-flash-fast,ob-kimi-k3.1-pro,ob-qwen4-35b-a3b"
+      concurrency:
+        description: Targets run at once
+        default: "4"
       long:
         description: Include the long-history tool call
         type: boolean
@@ -47,9 +50,10 @@ jobs:
           SUITES: ${{ inputs.suites }}
           ONLY: ${{ inputs.only }}
           LONG: ${{ inputs.long }}
+          CONCURRENCY: ${{ inputs.concurrency }}
         run: |
           test -f targets.json || cp targets.example.json targets.json
-          args=(--targets targets.json --budget-usd "$BUDGET" --runs "$RUNS" --suites "$SUITES" --out results/run)
+          args=(--targets targets.json --budget-usd "$BUDGET" --runs "$RUNS" --suites "$SUITES" --concurrency "$CONCURRENCY" --out results/run)
           if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
           if [ "$LONG" = "true" ]; then args+=(--long); fi
           node run.mjs "${args[@]}"
