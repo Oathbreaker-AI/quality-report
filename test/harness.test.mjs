@@ -367,7 +367,7 @@ test("report maths, CLI flags, target validation and the cost estimate", () => {
   assert.throws(() => parseArgs(["--targets", "t.json"]), /budget-usd/);
   assert.equal(parseArgs(["--targets", "t.json", "--dry-run"]).dryRun, true);
   const targets = loadTargets(new URL("../targets.example.json", import.meta.url));
-  assert.equal(targets.filter((target) => target.kind === "oathbreaker").length, 6);
+  assert.equal(targets.filter((target) => target.kind === "oathbreaker" && !target.params?.reasoning_effort).length, 6);
   const kimi = targets.find((target) => target.id === "ob-kimi-k3.1-pro");
   const estimate = estimateTarget(kimi, { suites: ["lawful", "tools", "agent"], runs: 3, long: true });
   assert.ok(estimate.usd > 1 && estimate.usd < 15, `Kimi typical estimate ${estimate.usd}`);
