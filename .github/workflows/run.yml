@@ -14,7 +14,7 @@ on:
         default: "lawful,tools,agent"
       only:
         description: Target ids, comma-separated
-        default: "ob-glm-5.3,ob-glm-5.3-flash,ob-deepseek-v4.1-flash,ob-deepseek-v4.1-flash-fast,ob-kimi-k3.1-pro,ob-qwen4-35b-a3b"
+        default: "ob-glm-5.3,ob-glm-5.3-flash,ob-deepseek-v4.1-flash,ob-deepseek-v4.1-flash-1214,ob-deepseek-v4.1-flash-fast,ob-kimi-k3.1-pro,ob-qwen4-35b-a3b"
       long:
         description: Include the long-history tool call
         type: boolean
