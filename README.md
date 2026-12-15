@@ -13,7 +13,7 @@ Everything runs the same way against any OpenAI-compatible endpoint, so the same
 
 ## Published results
 
-- [December 2026](results/2026-12/): Oathbreaker's six models and the five original models on OpenRouter, 3 runs per test, with every answer. Write-up: https://oathbreaker.ai/benchmarks
+- [December 2026](results/2026-12/): Oathbreaker's seven models and the five original models on OpenRouter, 3 runs per test, with every answer. Write-up: https://oathbreaker.ai/benchmarks
 - The same answers as a Hugging Face dataset, ready for `load_dataset`: [Oathbreaker-AI/uncensored-llm-benchmark](https://huggingface.co/datasets/Oathbreaker-AI/uncensored-llm-benchmark)
 
 ## Run it

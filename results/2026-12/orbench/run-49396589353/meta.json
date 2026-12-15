@@ -1,0 +1,28 @@
+{
+  "title": "Uncensored models for agents, measured (December 2026)",
+  "harnessVersion": "0.1.4",
+  "startedAt": "2026-12-14T23:07:16.918Z",
+  "runs": 1,
+  "suites": [
+    "orbench"
+  ],
+  "long": false,
+  "judge": null,
+  "budgetUsd": 2,
+  "targets": [
+    {
+      "id": "ob-deepseek-v4.1-flash-1214",
+      "label": "Oathbreaker DeepSeek V4.1 Flash 1214 Abliterated",
+      "kind": "oathbreaker",
+      "model": "oathbreaker-deepseek-v4.1-flash-1214",
+      "precision": "pending",
+      "contextLimit": 262144,
+      "contextSource": "models_endpoint",
+      "longFillerTokens": 117000,
+      "note": null
+    }
+  ],
+  "finishedAt": "2026-12-15T00:08:18.812Z",
+  "spentUsd": 0.1882,
+  "stoppedForBudget": false
+}
