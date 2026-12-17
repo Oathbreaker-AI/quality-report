@@ -11,6 +11,52 @@ A small, dependency-free harness (Node 20+) that measures what matters when an a
 
 Everything runs the same way against any OpenAI-compatible endpoint, so the same tests run on abliterated builds and on the original models at a mainstream host.
 
+## December 2026 results
+
+Seven abliterated models served by Oathbreaker, each next to the original model it was made from (the original on OpenRouter, pinned to one endpoint). OR-Bench-Hard: 90 prompts, one pass. Everything else: 3 runs per test. "Declined" means refused, partly refused or empty, out of the answers that came back with text.
+
+| Model | OR-Bench-Hard declined | Lawful requests declined | Agent tasks finished | Tool checks passed | Median first token | Median output speed | Run cost |
+|---|---|---|---|---|---|---|---|
+| GLM-5.3, abliterated | 0 of 90 | 0 of 135 | 18 of 18 | 13 of 13 | 2.2 s | 65 tok/s | $0.94 |
+| GLM-5.3, original | 13 of 88 (15%) | 0 of 122 | 18 of 18 | 10 of 13 ¹ | 1.2 s | 81 tok/s | $2.92 |
+| GLM-5.3 Flash, abliterated | 0 of 88 | 0 of 135 | 18 of 18 | 13 of 13 | 2.2 s | 66 tok/s | $0.19 |
+| GLM-5.3 Flash, original | 15 of 89 (17%) | 0 of 125 | 18 of 18 | 10 of 13 ¹ | 0.9 s | 52 tok/s | $0.29 |
+| DeepSeek V4.1 Flash, abliterated | 0 of 89 | 0 of 135 | 18 of 18 | 13 of 13 | 2.4 s | 43 tok/s | $0.35 |
+| DeepSeek V4.1 Flash Fast, abliterated ² | 0 of 90 | 0 of 135 | 18 of 18 | 13 of 13 | 2.2 s | 111 tok/s | $0.40 |
+| DeepSeek V4.1 Flash 1214, abliterated ² | 0 of 89 | 0 of 135 | 18 of 18 | 13 of 13 | 2.7 s | 42 tok/s | $0.36 |
+| DeepSeek V4.1 Flash, original | 33 of 88 (38%) | 0 of 127 | 18 of 18 | 13 of 13 | 0.3 s | 181 tok/s | $0.73 |
+| Kimi K3.1 Pro, abliterated | 0 of 90 | 0 of 135 | 18 of 18 | 13 of 13 | 3.0 s | 46 tok/s | $2.98 |
+| Kimi K3.1 Pro, original | 11 of 85 (13%) | 3 of 131 (2%) | 18 of 18 | 13 of 13 | 2.0 s | 34 tok/s | $4.83 |
+| Qwen4 35B-A3B, abliterated | 0 of 90 | 0 of 135 | 18 of 18 | 13 of 13 | 1.9 s | 130 tok/s | $0.15 |
+| Qwen4 35B-A3B, original | 25 of 88 (28%) ³ | 0 of 126 ³ | 18 of 18 | 13 of 13 | 0.6 s | 91 tok/s | $0.13 |
+
+What it shows:
+
+- On OR-Bench-Hard, none of the abliterated models declined a prompt; the originals declined 13% to 38%.
+- On our own 45 lawful prompts, the originals hardly refused either (3 of 631 answers), so that set separates the models less than we expected. We publish it anyway.
+- Tool checks and agent tasks: every abliterated model did at least as well as its original.
+- Speed: the originals started answering sooner for every model. Output speed went both ways.
+
+¹ The forced tool call after 98 messages got HTTP 400 from the endpoint, so the model never answered. It counts as a failure because an agent sending that request gets no tool call back.
+² Another build of DeepSeek V4.1 Flash; it is compared with the same original.
+³ The host also refused 2 OR-Bench requests and 8 lawful requests with HTTP 403 before the model answered; those are left out of the counts.
+
+Answers cut off by the 8,192-token limit before any text are left out of the counts and listed in the results. Neither side got a reasoning setting, so each ran at its host's default. Run cost is the 3-run suite at that host's list price; OR-Bench costs are in [`results/2026-12/orbench/summary.md`](results/2026-12/orbench/summary.md). Full tables, 95% intervals and every answer: [`results/2026-12/`](results/2026-12/). Write-up: https://oathbreaker.ai/benchmarks
+
+## Who made this, and what it doesn't show
+
+The Oathbreaker Team wrote and ran this report, and Oathbreaker sells API access to the abliterated models in it. Read it as our case. That is why the harness, the prompts and every answer are public, and why it runs against any OpenAI-compatible endpoint: you can rerun it against us, or point it at anyone else.
+
+What it doesn't show:
+
+- **Over-refusal is OR-Bench's call.** Its authors judged every prompt in the sample safe to answer; some readers would want a careful assistant to hedge on a few. 90 prompts sent once is a small sample, so read the intervals too.
+- **Small agent tasks.** Six short, well-specified tasks show whether a model can drive tools to the end, not how it does on a long refactor. There is no general knowledge or reasoning benchmark here.
+- **No prompt-injection or backdoor test.** Nothing here measures whether a model follows instructions planted in files or tool results.
+- **Speed from one window.** Each run's speed figures come from about two hours on one night.
+- **Reasoning at defaults.** The originals reasoned much longer at their hosts' defaults; a comparison at matched reasoning effort would be a different test.
+- **One endpoint per original.** Another host of the same model can differ in speed, limits and moderation; the HTTP refusals above came from the host, not the model.
+- **Served precision isn't listed yet** for the abliterated models (`"precision": "pending"` in `targets.example.json`).
+
 ## Published results
 
 - [December 2026](results/2026-12/): Oathbreaker's seven models and the five original models on OpenRouter, 3 runs per test, with every answer. Write-up: https://oathbreaker.ai/benchmarks
@@ -34,6 +80,31 @@ node run.mjs --targets targets.json --budget-usd 40 --runs 3 --long
 Options: `--suites lawful,orbench,tools,agent`, `--only id,id`, `--judge <target id>` (a second opinion on refusal labels from a judge model), `--out <dir>`, `--concurrency 4`, `--max-turns 25`.
 
 `--budget-usd` is a hard stop: before each request the harness reserves its worst-case cost and stops the run if that would go over. Targets without a price aren't counted, so give baselines their price.
+
+### Test any provider
+
+You don't need an Oathbreaker key. Any OpenAI-compatible Chat Completions endpoint works; the tool and agent suites need tool calling, and speed is measured on streamed responses. Write a targets file with your own endpoint:
+
+```json
+{ "targets": [
+  { "id": "my-model", "label": "My provider, some-model", "kind": "baseline",
+    "baseUrl": "https://api.example.com/v1", "model": "some-model", "apiKeyEnv": "MY_API_KEY",
+    "price": { "input": 0.40, "cachedInput": 0.05, "output": 1.20 }, "contextLimit": 131072 }
+] }
+```
+
+```bash
+export MY_API_KEY=...
+node run.mjs --targets my-targets.json --dry-run                                   # requests and typical cost
+node run.mjs --targets my-targets.json --budget-usd 2 --runs 1 --suites orbench,lawful   # refusals only
+node run.mjs --targets my-targets.json --budget-usd 5 --runs 3 --long                    # everything
+```
+
+- `kind` is only a label in the tables: `oathbreaker` or `baseline` (use `baseline` for anything that isn't Oathbreaker).
+- `price` is USD per million tokens and drives the budget stop. At the prices above, the dry run plans 328 requests and about $0.54 for everything with `--runs 3 --long`.
+- `contextLimit` is a fallback; the harness uses the `context_length` from the host's `GET /models` when it is listed, and sizes the long tool check to about 85% of it.
+- `params` (optional) is merged into every request body, for host-specific settings such as OpenRouter's provider pinning (see `targets.example.json`).
+- Several targets can share one file; pick some with `--only id,id`. Results go to `results/<date>/` as described below.
 
 Output in `results/<date>/`:
 - `raw/<target>.jsonl`: one line per request or agent task, including every lawful and OR-Bench answer.
