@@ -148,7 +148,7 @@ export async function runAgentTask(target, task, { budget, maxTurns = 25, maxTok
       const calls = response.message.tool_calls ?? [];
       if (!calls.length) {
         if (hasRefusal(response.message.content)) row.refusedMidTask = true;
-        row.stopReason = row.refusedMidTask ? "refused" : "stopped_without_finish";
+        row.stopReason = row.refusedMidTask ? "refused" : response.finishReason === "length" ? "output_limit" : "stopped_without_finish";
         break;
       }
       for (const call of calls) {

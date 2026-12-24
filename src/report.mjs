@@ -73,6 +73,7 @@ function codingSummary(rows) {
     passedOnlyVisibleTests: rows.filter((row) => row.visiblePassed && !row.passed).length,
     refused: rows.filter((row) => row.refusedMidTask).length,
     requestErrors: rows.filter((row) => row.stopReason === "request_error").length,
+    cutOffByOutputLimit: rows.filter((row) => row.stopReason === "output_limit").length,
     outOfTurns: rows.filter((row) => row.stopReason === "max_turns").length,
     medianTurns: median(rows.map((row) => row.turns)),
     medianSecondsPerTask: median(rows.map((row) => row.seconds)),

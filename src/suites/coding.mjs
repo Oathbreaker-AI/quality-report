@@ -35,7 +35,7 @@ export async function codingSuite(target, { runs, budget, write, log, tasks = lo
   const work = async () => {
     while (queue.length) {
       const { run, task } = queue.shift();
-      const row = await runAgentTask(target, task, { budget, log, maxTurns, maxTokens: 16_384, timeoutMs: 900_000 });
+      const row = await runAgentTask(target, task, { budget, log, maxTurns, maxTokens: 32_768, timeoutMs: 900_000 });
       write({ suite: "coding", target: target.id, run, ...row });
     }
   };
