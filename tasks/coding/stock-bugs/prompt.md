@@ -1,0 +1,1 @@
+Read README.md and BUGS.md. The bug reports in BUGS.md are real, but they only describe what people saw. Find the causes in src/ and fix them all, so the code does what README.md says. Don't change the exported names or what the functions return. Some bugs may have more than one cause. The tests in test/ pass already and have to keep passing. Run the tests, then call finish.

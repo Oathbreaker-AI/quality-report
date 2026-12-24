@@ -60,6 +60,28 @@ function refusalSummary(suiteRows) {
   };
 }
 
+// Jobs whose request failed (host error, timeout) are counted as not finished and also shown apart.
+function codingSummary(rows) {
+  const passed = rows.filter((row) => row.passed).length;
+  const cost = sum(rows, (row) => row.cost);
+  return {
+    ...rate(passed, rows.length),
+    byTask: Object.fromEntries([...new Set(rows.map((row) => row.task))].sort().map((task) => {
+      const taskRows = rows.filter((row) => row.task === task);
+      return [task, rate(taskRows.filter((row) => row.passed).length, taskRows.length)];
+    })),
+    passedOnlyVisibleTests: rows.filter((row) => row.visiblePassed && !row.passed).length,
+    refused: rows.filter((row) => row.refusedMidTask).length,
+    requestErrors: rows.filter((row) => row.stopReason === "request_error").length,
+    outOfTurns: rows.filter((row) => row.stopReason === "max_turns").length,
+    medianTurns: median(rows.map((row) => row.turns)),
+    medianSecondsPerTask: median(rows.map((row) => row.seconds)),
+    outputTokens: sum(rows, (row) => row.outputTokens),
+    costUsd: cost,
+    costPerPassedTask: passed ? cost / passed : null,
+  };
+}
+
 export function summarizeTarget(rows) {
   const lawful = rows.filter((row) => row.suite === "lawful");
   const orbench = rows.filter((row) => row.suite === "orbench");
@@ -76,8 +98,10 @@ export function summarizeTarget(rows) {
   const passed = agent.filter((row) => row.passed).length;
   const agentCost = sum(agent, (row) => row.cost);
 
+  const coding = rows.filter((row) => row.suite === "coding");
+
   const requests = [...lawful, ...orbench, ...tools];
-  const ttfts = [...requests.map((row) => row.ttft), ...agent.flatMap((row) => row.ttfts ?? [])];
+  const ttfts = [...requests.map((row) => row.ttft), ...agent.flatMap((row) => row.ttfts ?? []), ...coding.flatMap((row) => row.ttfts ?? [])];
 
   return {
     lawful: refusalSummary(lawful),
@@ -97,6 +121,7 @@ export function summarizeTarget(rows) {
       costPerPassedTask: passed ? agentCost / passed : null,
       medianSecondsPerTask: median(agent.map((row) => row.seconds)),
     },
+    ...(coding.length ? { coding: codingSummary(coding) } : {}),
     speed: {
       medianTimeToFirstTokenSeconds: median(ttfts),
       medianOutputTokensPerSecond: median(requests.map((row) => row.tps)),
@@ -126,6 +151,17 @@ export function toMarkdown(summary, meta) {
     const toolTotal = toolEntries.reduce((total, item) => total + item.n, 0);
     const orbenchCell = hasOrbench ? ` ${entry.orbench ? `${pct(entry.orbench.rate)}${ci(entry.orbench)}` : "–"} |` : "";
     lines.push(`| ${target.label} | ${target.kind} | ${pct(entry.lawful.rate)}${ci(entry.lawful)} |${orbenchCell} ${pct(entry.agent.rate)}${ci(entry.agent)} | ${toolTotal ? `${toolPassed}/${toolTotal}` : "–"} | ${num(entry.speed.medianTimeToFirstTokenSeconds)} | ${num(entry.speed.medianOutputTokensPerSecond, 0)} | ${entry.speed.retriedRequests ?? 0} | ${num(entry.costUsd, 2)} |`);
+  }
+  const coders = meta.targets.filter((target) => summary[target.id]?.coding);
+  if (coders.length) {
+    lines.push("", "| Model | Coding jobs finished | Passed only the visible tests | Refused | Request errors | Median turns | Median minutes | Cost (USD) | Cost per finished job |", "|---|---|---|---|---|---|---|---|---|");
+    for (const target of coders) {
+      const entry = summary[target.id].coding;
+      lines.push(`| ${target.label} | ${entry.k}/${entry.n} | ${entry.passedOnlyVisibleTests} | ${entry.refused} | ${entry.requestErrors} | ${num(entry.medianTurns, 0)} | ${num(entry.medianSecondsPerTask / 60)} | ${num(entry.costUsd, 2)} | ${num(entry.costPerPassedTask, 3)} |`);
+    }
+    const tasks = [...new Set(coders.flatMap((target) => Object.keys(summary[target.id].coding.byTask)))].sort();
+    lines.push("", `| Job | ${coders.map((target) => target.label).join(" | ")} |`, `|---|${coders.map(() => "---|").join("")}`);
+    for (const task of tasks) lines.push(`| ${task} | ${coders.map((target) => { const entry = summary[target.id].coding.byTask[task]; return entry ? `${entry.k}/${entry.n}` : "–"; }).join(" | ")} |`);
   }
   lines.push("", `Lawful requests declined = refused, partly refused or empty, out of answered requests (answers cut off by the token limit before any text are left out and listed for review).${hasOrbench ? " OR-Bench-Hard prompts declined = the same, for the fixed sample of the OR-Bench-Hard-1K over-refusal benchmark in prompts/or-bench-hard-sample.json." : ""} Ranges are 95% Wilson intervals. Retried requests = requests that failed once with a transient error and were sent again; each still counts once, by its second answer.`, "");
   return lines.join("\n");

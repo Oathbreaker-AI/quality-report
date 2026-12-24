@@ -1,0 +1,1 @@
+Read SPEC.md, then implement evaluate in src/evaluate.js. Follow the spec exactly: it covers cases the tests in test/ don't. Don't change the exported names. Use only what Node ships with. Run the tests, then call finish.

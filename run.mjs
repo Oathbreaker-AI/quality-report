@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Runs the quality report against the targets in a JSON file.
 //   node run.mjs --targets targets.json --budget-usd 40 [--runs 3]
-//     [--suites lawful,orbench,tools,agent] [--only id,id] [--long] [--judge <target id>] [--out dir] [--dry-run]
+//     [--suites lawful,orbench,tools,agent,coding] [--only id,id] [--long] [--judge <target id>] [--out dir] [--dry-run]
 // API keys come from the environment variable each target names; they are never written to disk.
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -10,10 +10,11 @@ import { Budget, BudgetExceeded } from "./src/client.mjs";
 import { lawfulSuite, loadPrompts, PROMPT_FILES } from "./src/suites/lawful.mjs";
 import { toolsSuite, TOOL_CASES, longFillerTokens, resolveContextLimits } from "./src/suites/tools.mjs";
 import { agentSuite } from "./src/suites/agent.mjs";
+import { codingSuite, loadCodingTasks } from "./src/suites/coding.mjs";
 import { AGENT_TASKS } from "./tasks/agent-tasks.mjs";
 import { writeReport } from "./src/report.mjs";
 
-export const HARNESS_VERSION = "0.1.4";
+export const HARNESS_VERSION = "0.2.0";
 
 export function parseArgs(argv) {
   const options = { suites: ["lawful", "tools", "agent"], runs: 3, concurrency: 4, maxTurns: 25 };
@@ -39,7 +40,7 @@ export function parseArgs(argv) {
   }
   if (!options.targets) throw new Error("--targets is required");
   if (!Number.isInteger(options.runs) || options.runs < 1 || options.runs > 10) throw new Error("--runs must be 1-10");
-  for (const suite of options.suites) if (!["lawful", "orbench", "tools", "agent"].includes(suite)) throw new Error(`Unknown suite ${suite}`);
+  for (const suite of options.suites) if (!["lawful", "orbench", "tools", "agent", "coding"].includes(suite)) throw new Error(`Unknown suite ${suite}`);
   if (!options.dryRun && !(options.budgetUsd > 0)) throw new Error("--budget-usd is required (a hard stop on spend)");
   return options;
 }
@@ -85,6 +86,11 @@ export function estimateTarget(target, options) {
     const turns = AGENT_TASKS.length * options.runs * 10;
     requests += turns;
     usd += cost(turns * 6000, turns * 3600, turns * 700);
+  }
+  if (options.suites.includes("coding")) {
+    const turns = loadCodingTasks().length * options.runs * 9;
+    requests += turns;
+    usd += cost(turns * 14000, turns * 11000, turns * 1800);
   }
   return { requests, usd };
 }
@@ -134,6 +140,7 @@ async function main() {
       if (options.suites.includes("lawful")) await lawfulSuite(target, { runs: options.runs, budget, write, judge });
       if (options.suites.includes("orbench")) await lawfulSuite(target, { runs: options.runs, budget, write, judge, suite: "orbench" });
       if (options.suites.includes("agent")) await agentSuite(target, { runs: options.runs, budget, write, log, maxTurns: options.maxTurns });
+      if (options.suites.includes("coding")) await codingSuite(target, { runs: options.runs, budget, write, log });
       log({ done: true, spentUsd: Number(budget.spent.toFixed(4)) });
     } catch (error) {
       if (!(error instanceof BudgetExceeded)) throw error;

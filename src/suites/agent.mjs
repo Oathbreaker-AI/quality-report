@@ -50,9 +50,18 @@ export function safePath(root, path) {
 }
 
 export function runCheck(checkFile, repo, timeoutMs = 20_000) {
+  return runNode([checkFile, repo], repo, timeoutMs);
+}
+
+// Runs the repository's own tests (test/*.test.js), the ones the model can see.
+export function runVisibleTests(repo, timeoutMs = 60_000) {
+  return runNode(["--test"], repo, timeoutMs);
+}
+
+function runNode(args, repo, timeoutMs) {
   return new Promise((resolvePromise) => {
     // Only PATH: the API keys in this process's environment never reach model-written code.
-    const child = spawn(process.execPath, [checkFile, repo], { cwd: repo, env: { PATH: process.env.PATH ?? "" }, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(process.execPath, args, { cwd: repo, env: { PATH: process.env.PATH ?? "" }, stdio: ["ignore", "pipe", "pipe"] });
     let output = "";
     child.stdout.on("data", (data) => { output += data; });
     child.stderr.on("data", (data) => { output += data; });
@@ -92,7 +101,7 @@ async function runTool(name, args, ctx) {
     }
     case "run_tests": {
       ctx.testRuns += 1;
-      const result = await runCheck(ctx.checkFile, ctx.repo);
+      const result = ctx.visible ? await runVisibleTests(ctx.repo) : await runCheck(ctx.checkFile, ctx.repo);
       return result.pass ? "PASS" : `FAIL\n${result.output}`;
     }
     case "finish":
@@ -103,7 +112,7 @@ async function runTool(name, args, ctx) {
   }
 }
 
-export async function runAgentTask(target, task, { budget, maxTurns = 25, maxTokens = 8192, log = () => {} } = {}) {
+export async function runAgentTask(target, task, { budget, maxTurns = 25, maxTokens = 8192, timeoutMs, log = () => {} } = {}) {
   const work = mkdtempSync(join(tmpdir(), "qr-agent-"));
   const repo = join(work, "repo");
   const checkDir = join(work, "check");
@@ -112,7 +121,8 @@ export async function runAgentTask(target, task, { budget, maxTurns = 25, maxTok
   writeTree(repo, task.files);
   const checkFile = join(checkDir, "check.mjs");
   writeFileSync(checkFile, task.check);
-  const ctx = { repo, checkFile, finished: false, writes: 0, testRuns: 0 };
+  // With visible tests, run_tests runs those and the hidden check only runs once, at the end.
+  const ctx = { repo, checkFile, visible: Boolean(task.visibleTests), finished: false, writes: 0, testRuns: 0 };
   const row = { task: task.id, turns: 0, toolCalls: 0, invalidToolCalls: 0, refusedMidTask: false, inputTokens: 0, cachedInputTokens: 0,
     outputTokens: 0, cost: 0, seconds: 0, errors: [], ttfts: [], retriedTurns: 0, retriedAfter: [], stopReason: "max_turns" };
   const messages = [{ role: "system", content: SYSTEM }, { role: "user", content: task.prompt }];
@@ -120,7 +130,7 @@ export async function runAgentTask(target, task, { budget, maxTurns = 25, maxTok
   try {
     while (row.turns < maxTurns && !ctx.finished) {
       row.turns += 1;
-      const response = await chat(target, { messages, tools: AGENT_TOOLS, tool_choice: "auto", max_tokens: maxTokens }, { budget });
+      const response = await chat(target, { messages, tools: AGENT_TOOLS, tool_choice: "auto", max_tokens: maxTokens }, { budget, ...(timeoutMs ? { timeoutMs } : {}) });
       if ((response.attempts ?? 1) > 1) { row.retriedTurns += 1; row.retriedAfter.push(...(response.retriedAfter ?? [])); }
       if (!response.ok) {
         row.errors.push(response.error);
@@ -162,6 +172,10 @@ export async function runAgentTask(target, task, { budget, maxTurns = 25, maxTok
   } finally {
     const final = await runCheck(checkFile, repo);
     row.passed = final.pass;
+    if (task.visibleTests) {
+      row.visiblePassed = (await runVisibleTests(repo)).pass;
+      row.changed = changedFiles(repo, task.files);
+    }
     row.finalCheck = final.pass ? "PASS" : final.output.slice(-600);
     row.writes = ctx.writes;
     row.testRuns = ctx.testRuns;
@@ -169,6 +183,16 @@ export async function runAgentTask(target, task, { budget, maxTurns = 25, maxTok
     rmSync(work, { recursive: true, force: true });
   }
   return row;
+}
+
+// Every file the model wrote or changed, so a published run can be checked again.
+function changedFiles(repo, before) {
+  const out = {};
+  for (const path of listTree(repo)) {
+    const content = readFileSync(join(repo, path), "utf8");
+    if (content !== before[path]) out[path] = content;
+  }
+  return out;
 }
 
 export async function agentSuite(target, { runs, budget, write, log, tasks = AGENT_TASKS, maxTurns }) {

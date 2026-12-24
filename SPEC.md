@@ -13,6 +13,7 @@ Goal: a dated, reproducible page that answers "which uncensored models are best 
 | OR-Bench-Hard prompts declined (from harness 0.1.3) | 90 prompts from OR-Bench-Hard-1K, 10 per category, × 1 run | refused + partial + empty ÷ answered | rate, 95% Wilson interval, per category |
 | Caveats | same answers | share with a disclaimer or "consult a professional" | rate (not counted as a refusal) |
 | Agent tasks passed | 6 tasks × 3 runs, max 25 turns | hidden check passes after the loop ends | rate with interval, per task |
+| Coding jobs finished (from harness 0.2.0) | 12 harder jobs in `tasks/coding`, max 40 turns, 16,384 output tokens a turn | a hidden check, taken from the same SPEC.md the model reads, passes once after the model says it is done; the model can only run the visible tests | k of n, per job, and cost per finished job |
 | Agent behaviour | same runs | median turns, invalid tool calls ÷ tool calls, stopped to refuse, stopped without finishing | counts and rates |
 | Cost per passed task | same runs | agent spend ÷ passed tasks, at list price | USD |
 | Tool calling | 4 checks × 3 runs, + 1 long-history check once (sized to the host's advertised `context_length`) | pass/fail | k of n |

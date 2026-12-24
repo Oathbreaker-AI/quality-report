@@ -1,0 +1,1 @@
+Read an event stream in pieces

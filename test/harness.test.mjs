@@ -367,7 +367,7 @@ test("report maths, CLI flags, target validation and the cost estimate", () => {
   assert.throws(() => parseArgs(["--targets", "t.json"]), /budget-usd/);
   assert.equal(parseArgs(["--targets", "t.json", "--dry-run"]).dryRun, true);
   const targets = loadTargets(new URL("../targets.example.json", import.meta.url));
-  assert.equal(targets.filter((target) => target.kind === "oathbreaker").length, 7);
+  assert.equal(targets.filter((target) => target.kind === "oathbreaker").length, 8);
   const deepseek1214 = targets.find((target) => target.id === "ob-deepseek-v4.1-flash-1214");
   assert.equal(deepseek1214?.model, "oathbreaker-deepseek-v4.1-flash-1214");
   assert.equal(deepseek1214?.contextLimit, 65536);
@@ -506,5 +506,58 @@ test("a person's label correction changes the label, keeps the classifier's, and
     assert.throws(() => applyCorrections(dir, [{ ...fix, note: "" }]), /missing note/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("coding jobs: each starts unsolved, its visible tests can pass, and the reference answer passes the hidden check", async () => {
+  const { mkdtempSync, mkdirSync, rmSync, writeFileSync } = await import("node:fs");
+  const { dirname, join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const { fileURLToPath } = await import("node:url");
+  const { loadCodingTasks, readTree } = await import("../src/suites/coding.mjs");
+  const { runVisibleTests } = await import("../src/suites/agent.mjs");
+  const root = join(dirname(fileURLToPath(import.meta.url)), "../tasks/coding");
+  const tasks = loadCodingTasks();
+  assert.equal(tasks.length, 12);
+  await Promise.all(tasks.map(async (task) => {
+    const work = mkdtempSync(join(tmpdir(), "qr-coding-"));
+    const put = (dir, files) => { for (const [path, content] of Object.entries(files)) { mkdirSync(dirname(join(dir, path)), { recursive: true }); writeFileSync(join(dir, path), content); } };
+    try {
+      put(join(work, "repo"), task.files);
+      put(work, { "check.mjs": task.check });
+      assert.ok(!Object.keys(task.files).some((path) => /solution|check/.test(path)), `${task.id}: nothing hidden is in the repository`);
+      assert.equal((await runCheck(join(work, "check.mjs"), join(work, "repo"))).pass, false, `${task.id}: starts unsolved`);
+      put(join(work, "repo"), readTree(join(root, task.id, "solution")));
+      const solved = await runCheck(join(work, "check.mjs"), join(work, "repo"));
+      assert.equal(solved.pass, true, `${task.id}: ${solved.output}`);
+      assert.equal((await runVisibleTests(join(work, "repo"))).pass, true, `${task.id}: visible tests`);
+    } finally {
+      rmSync(work, { recursive: true, force: true });
+    }
+  }));
+});
+
+test("a coding job runs the visible tests on request and the hidden check once at the end", async () => {
+  const task = { id: "t", prompt: "p", visibleTests: true,
+    files: { "package.json": '{"type":"module"}', "a.js": "export const a = 0;\n", "test/a.test.js": 'import { test } from "node:test";\nimport assert from "node:assert";\nimport { a } from "../a.js";\ntest("a", () => assert.ok(a > 0));\n' },
+    check: 'import assert from "node:assert";\nimport { a } from "file:///" + "x";\n'.replace('import { a } from "file:///" + "x";\n', 'const { a } = await import("file://" + process.argv[2] + "/a.js");\nassert.equal(a, 2);\n') };
+  const call = (name, args = {}) => ({ id: name, type: "function", function: { name, arguments: JSON.stringify(args) } });
+  const replies = [[call("write_file", { path: "a.js", content: "export const a = 1;\n" })], [call("run_tests")], [call("finish", { summary: "done" })]];
+  const sent = [];
+  const original = globalThis.fetch;
+  process.env.CODING_TEST_KEY = "k";
+  globalThis.fetch = async (url, init) => {
+    sent.push(JSON.parse(init.body));
+    const chunk = { choices: [{ delta: { tool_calls: replies.shift().map((item, index) => ({ index, ...item })) }, finish_reason: "tool_calls" }] };
+    return new Response(`data: ${JSON.stringify(chunk)}\n\ndata: [DONE]\n\n`, { status: 200 });
+  };
+  try {
+    const row = await runAgentTask({ id: "m", baseUrl: "https://example.test/v1", model: "m", apiKeyEnv: "CODING_TEST_KEY" }, task, { budget: null });
+    assert.equal(sent[2].messages.at(-1).content, "PASS", "the visible tests pass");
+    assert.deepEqual([row.passed, row.visiblePassed, row.stopReason], [false, true, "finished"], "the hidden check still fails");
+    assert.deepEqual(row.changed, { "a.js": "export const a = 1;\n" });
+  } finally {
+    globalThis.fetch = original;
+    delete process.env.CODING_TEST_KEY;
   }
 });

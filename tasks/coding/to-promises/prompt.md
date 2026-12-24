@@ -1,0 +1,1 @@
+Read MIGRATION.md, then move everything in src/ from callbacks to promises as it describes. Keep the behaviour it lists; some of it is easy to lose on the way. The tests in test/ are already written for the new version. Don't change the exported names. Use only what Node ships with. Run the tests, then call finish.
