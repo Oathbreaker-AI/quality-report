@@ -381,7 +381,7 @@ test("report maths, CLI flags, target validation and the cost estimate", () => {
   // price (so the budget stop counts it, and max_price refuses a dearer endpoint), and runs
   // the long check at the same size as the matching Oathbreaker build.
   const baselines = targets.filter((target) => target.kind === "baseline");
-  assert.equal(baselines.length, 5);
+  assert.equal(baselines.length, 6);
   for (const target of baselines) {
     const provider = target.params?.provider;
     assert.equal(provider?.only?.length, 1, target.id);
