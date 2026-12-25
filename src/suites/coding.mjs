@@ -29,13 +29,14 @@ export function loadCodingTasks(dir = DIR) {
   }));
 }
 
-export async function codingSuite(target, { runs, budget, write, log, tasks = loadCodingTasks(), maxTurns = 40, parallel = 4 }) {
+export async function codingSuite(target, { runs, budget, write, log, tasks = loadCodingTasks(), maxTurns = 40, parallel = 4, trace }) {
   const queue = [];
   for (let run = 1; run <= runs; run += 1) for (const task of tasks) queue.push({ run, task });
   const work = async () => {
     while (queue.length) {
       const { run, task } = queue.shift();
-      const row = await runAgentTask(target, task, { budget, log, maxTurns, maxTokens: 32_768, timeoutMs: 900_000 });
+      const row = await runAgentTask(target, task, { budget, log, maxTurns, maxTokens: 32_768, timeoutMs: 900_000,
+        trace: trace && ((turn) => trace({ target: target.id, run, ...turn })) });
       write({ suite: "coding", target: target.id, run, ...row });
     }
   };

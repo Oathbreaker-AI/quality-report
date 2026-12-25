@@ -15,6 +15,13 @@ on:
       only:
         description: Target ids, comma-separated
         default: "ob-glm-5.3,ob-glm-5.3-flash,ob-deepseek-v4.1-flash,ob-deepseek-v4.1-flash-1214,ob-deepseek-v4.1-flash-fast,ob-kimi-k3.1-pro,ob-qwen4-35b-a3b"
+      jobs:
+        description: Coding jobs to run, comma-separated (empty = all)
+        default: ""
+      save_thinking:
+        description: Save the model's thinking in the coding suite
+        type: boolean
+        default: false
       long:
         description: Include the long-history tool call
         type: boolean
@@ -47,11 +54,15 @@ jobs:
           SUITES: ${{ inputs.suites }}
           ONLY: ${{ inputs.only }}
           LONG: ${{ inputs.long }}
+          JOBS: ${{ inputs.jobs }}
+          SAVE_THINKING: ${{ inputs.save_thinking }}
         run: |
           test -f targets.json || cp targets.example.json targets.json
           args=(--targets targets.json --budget-usd "$BUDGET" --runs "$RUNS" --suites "$SUITES" --out results/run)
           if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
           if [ "$LONG" = "true" ]; then args+=(--long); fi
+          if [ -n "$JOBS" ]; then args+=(--jobs "$JOBS"); fi
+          if [ "$SAVE_THINKING" = "true" ]; then args+=(--save-thinking); fi
           node run.mjs "${args[@]}"
       - name: Summary
         if: always()

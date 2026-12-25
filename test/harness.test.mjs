@@ -367,7 +367,7 @@ test("report maths, CLI flags, target validation and the cost estimate", () => {
   assert.throws(() => parseArgs(["--targets", "t.json"]), /budget-usd/);
   assert.equal(parseArgs(["--targets", "t.json", "--dry-run"]).dryRun, true);
   const targets = loadTargets(new URL("../targets.example.json", import.meta.url));
-  assert.equal(targets.filter((target) => target.kind === "oathbreaker").length, 9);
+  assert.equal(targets.filter((target) => target.kind === "oathbreaker").length, 10);
   const deepseek1214 = targets.find((target) => target.id === "ob-deepseek-v4.1-flash-1214");
   assert.equal(deepseek1214?.model, "oathbreaker-deepseek-v4.1-flash-1214");
   assert.equal(deepseek1214?.contextLimit, 65536);
@@ -560,4 +560,10 @@ test("a coding job runs the visible tests on request and the hidden check once a
     globalThis.fetch = original;
     delete process.env.CODING_TEST_KEY;
   }
+});
+
+test("the thinking of a stream that broke off is kept", async () => {
+  const { reasoningOf } = await import("../src/client.mjs");
+  const line = (delta) => `data: ${JSON.stringify({ choices: [{ delta }] })}\n\n`;
+  assert.equal(reasoningOf(line({ reasoning_content: "one " }) + line({ content: "x" }) + line({ reasoning_content: "two" }) + 'data: {"error":{"code":"cut"}}\n\ndata: {"choi'), "one two");
 });

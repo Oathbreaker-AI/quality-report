@@ -112,7 +112,7 @@ async function runTool(name, args, ctx) {
   }
 }
 
-export async function runAgentTask(target, task, { budget, maxTurns = 25, maxTokens = 8192, timeoutMs, log = () => {} } = {}) {
+export async function runAgentTask(target, task, { budget, maxTurns = 25, maxTokens = 8192, timeoutMs, log = () => {}, trace } = {}) {
   const work = mkdtempSync(join(tmpdir(), "qr-agent-"));
   const repo = join(work, "repo");
   const checkDir = join(work, "check");
@@ -131,6 +131,9 @@ export async function runAgentTask(target, task, { budget, maxTurns = 25, maxTok
     while (row.turns < maxTurns && !ctx.finished) {
       row.turns += 1;
       const response = await chat(target, { messages, tools: AGENT_TOOLS, tool_choice: "auto", max_tokens: maxTokens }, { budget, ...(timeoutMs ? { timeoutMs } : {}) });
+      trace?.({ task: task.id, turn: row.turns, seconds: response.seconds, error: response.error ?? null, finishReason: response.finishReason ?? null,
+        outputTokens: response.usage?.completion_tokens ?? null, thinking: response.reasoning ?? "", content: response.message?.content ?? null,
+        calls: (response.message?.tool_calls ?? []).map((call) => call.function.name) });
       if ((response.attempts ?? 1) > 1) { row.retriedTurns += 1; row.retriedAfter.push(...(response.retriedAfter ?? [])); }
       if (!response.ok) {
         row.errors.push(response.error);

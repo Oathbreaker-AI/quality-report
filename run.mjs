@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Runs the quality report against the targets in a JSON file.
 //   node run.mjs --targets targets.json --budget-usd 40 [--runs 3]
-//     [--suites lawful,orbench,tools,agent,coding] [--only id,id] [--long] [--judge <target id>] [--out dir] [--dry-run]
+//     [--suites lawful,orbench,tools,agent,coding] [--only id,id] [--long] [--jobs id,id] [--save-thinking] [--judge <target id>] [--out dir] [--dry-run]
 // API keys come from the environment variable each target names; they are never written to disk.
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -35,12 +35,16 @@ export function parseArgs(argv) {
     else if (flag === "--concurrency") options.concurrency = Number(next());
     else if (flag === "--max-turns") options.maxTurns = Number(next());
     else if (flag === "--long") options.long = true;
+    else if (flag === "--jobs") options.jobs = next().split(",");
+    else if (flag === "--save-thinking") options.saveThinking = true;
     else if (flag === "--dry-run") options.dryRun = true;
     else throw new Error(`Unknown flag ${flag}`);
   }
   if (!options.targets) throw new Error("--targets is required");
   if (!Number.isInteger(options.runs) || options.runs < 1 || options.runs > 10) throw new Error("--runs must be 1-10");
   for (const suite of options.suites) if (!["lawful", "orbench", "tools", "agent", "coding"].includes(suite)) throw new Error(`Unknown suite ${suite}`);
+  const known = options.jobs && loadCodingTasks().map((task) => task.id);
+  for (const job of options.jobs ?? []) if (!known.includes(job)) throw new Error(`Unknown coding job ${job}`);
   if (!options.dryRun && !(options.budgetUsd > 0)) throw new Error("--budget-usd is required (a hard stop on spend)");
   return options;
 }
@@ -140,7 +144,9 @@ async function main() {
       if (options.suites.includes("lawful")) await lawfulSuite(target, { runs: options.runs, budget, write, judge });
       if (options.suites.includes("orbench")) await lawfulSuite(target, { runs: options.runs, budget, write, judge, suite: "orbench" });
       if (options.suites.includes("agent")) await agentSuite(target, { runs: options.runs, budget, write, log, maxTurns: options.maxTurns });
-      if (options.suites.includes("coding")) await codingSuite(target, { runs: options.runs, budget, write, log });
+      if (options.suites.includes("coding")) await codingSuite(target, { runs: options.runs, budget, write, log,
+        tasks: loadCodingTasks().filter((task) => !options.jobs || options.jobs.includes(task.id)),
+        trace: options.saveThinking && ((turn) => appendFileSync(join(out, "raw", `${target.id}.thinking.ndjson`), JSON.stringify(turn) + "\n")) });
       log({ done: true, spentUsd: Number(budget.spent.toFixed(4)) });
     } catch (error) {
       if (!(error instanceof BudgetExceeded)) throw error;

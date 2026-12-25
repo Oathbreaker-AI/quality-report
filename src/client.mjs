@@ -68,6 +68,18 @@ function parseSse(text) {
   return events;
 }
 
+// The thinking in a stream, whole or cut off. Used by --save-thinking.
+export function reasoningOf(text) {
+  let reasoning = "";
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.startsWith("data:")) continue;
+    let chunk;
+    try { chunk = JSON.parse(line.slice(5)); } catch { continue; }
+    for (const choice of chunk.choices ?? []) reasoning += choice.delta?.reasoning_content ?? choice.delta?.reasoning ?? "";
+  }
+  return reasoning;
+}
+
 // Merges streamed deltas into one assistant message, including several tool calls.
 export function mergeDeltas(chunks) {
   let content = "";
@@ -151,6 +163,7 @@ async function send(target, payload, key, { timeoutMs, retries, fetchImpl }) {
     const started = performance.now();
     let firstToken = null;
     let status = 0;
+    let received = "";
     try {
       const response = await fetchImpl(`${target.baseUrl.replace(/\/$/, "")}/chat/completions`, {
         method: "POST",
@@ -187,6 +200,7 @@ async function send(target, payload, key, { timeoutMs, retries, fetchImpl }) {
           if (part.done) break;
           const piece = decoder.decode(part.value, { stream: true });
           text += piece;
+          received = text;
           if (firstToken === null && piece.includes("data:")) {
             try {
               if (parseSse(text).some(firstTokenSeen)) firstToken = performance.now();
@@ -237,6 +251,8 @@ async function send(target, payload, key, { timeoutMs, retries, fetchImpl }) {
         continue;
       }
       return { ok: false, status, error: label, attempts: attempt, retriedAfter,
+        // What had arrived when the stream broke; suites write it only with --save-thinking.
+        reasoning: reasoningOf(received),
         seconds: (performance.now() - started) / 1000 };
     }
   }
