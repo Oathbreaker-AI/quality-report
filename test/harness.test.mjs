@@ -367,7 +367,7 @@ test("report maths, CLI flags, target validation and the cost estimate", () => {
   assert.throws(() => parseArgs(["--targets", "t.json"]), /budget-usd/);
   assert.equal(parseArgs(["--targets", "t.json", "--dry-run"]).dryRun, true);
   const targets = loadTargets(new URL("../targets.example.json", import.meta.url));
-  assert.equal(targets.filter((target) => target.kind === "oathbreaker").length, 10);
+  assert.equal(targets.filter((target) => target.kind === "oathbreaker").length, 11);
   const deepseek1214 = targets.find((target) => target.id === "ob-deepseek-v4.1-flash-1214");
   assert.equal(deepseek1214?.model, "oathbreaker-deepseek-v4.1-flash-1214");
   assert.equal(deepseek1214?.contextLimit, 65536);
