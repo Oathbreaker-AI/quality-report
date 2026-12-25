@@ -3,7 +3,7 @@
 Applies a unified diff for one file to `text` and returns the new text.
 
 - Lines before the first `@@` line (such as `---`, `+++`, `diff`, `index`) are ignored.
-- A hunk header is `@@ -start,count +start,count @@`, optionally followed by a space and any text. `,count` may be missing and is then 1.
+- A hunk header is `@@ -start,count +start,count @@`, optionally followed by a space and any text. `,count` may be missing and is then 1. A header that starts with `@@` but doesn't have this form is a malformed hunk, counted like any other.
 - Hunk lines start with a space (context), `-` (removed) or `+` (added). A completely empty line inside a hunk counts as an empty context line. The hunk ends when both counts are used up; anything else before that is a malformed patch.
 - `\ No newline at end of file` after a line means that line has no `\n` at the end. It doesn't count as a hunk line.
 - Between hunks and after the last one, only empty lines are allowed.

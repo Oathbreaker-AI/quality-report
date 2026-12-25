@@ -2,7 +2,7 @@
 
 Merges two edited copies of a JSON value and returns `{ value, conflicts }`. The inputs are plain JSON values and must not be changed; the result must not share objects or arrays with them.
 
-Two values are equal when they are the same JSON, whatever the order of object keys.
+Two values are equal when they are the same JSON, whatever the order of object keys. Any string can be a key, `__proto__` included, and is data like every other key.
 
 For a value present in all three:
 1. If ours equals theirs, take ours.
