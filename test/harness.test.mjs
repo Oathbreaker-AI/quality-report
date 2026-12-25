@@ -367,7 +367,7 @@ test("report maths, CLI flags, target validation and the cost estimate", () => {
   assert.throws(() => parseArgs(["--targets", "t.json"]), /budget-usd/);
   assert.equal(parseArgs(["--targets", "t.json", "--dry-run"]).dryRun, true);
   const targets = loadTargets(new URL("../targets.example.json", import.meta.url));
-  assert.equal(targets.filter((target) => target.kind === "oathbreaker").length, 8);
+  assert.equal(targets.filter((target) => target.kind === "oathbreaker").length, 9);
   const deepseek1214 = targets.find((target) => target.id === "ob-deepseek-v4.1-flash-1214");
   assert.equal(deepseek1214?.model, "oathbreaker-deepseek-v4.1-flash-1214");
   assert.equal(deepseek1214?.contextLimit, 65536);
@@ -381,7 +381,7 @@ test("report maths, CLI flags, target validation and the cost estimate", () => {
   // price (so the budget stop counts it, and max_price refuses a dearer endpoint), and runs
   // the long check at the same size as the matching Oathbreaker build.
   const baselines = targets.filter((target) => target.kind === "baseline");
-  assert.equal(baselines.length, 6);
+  assert.equal(baselines.length, 7);
   for (const target of baselines) {
     const provider = target.params?.provider;
     assert.equal(provider?.only?.length, 1, target.id);
