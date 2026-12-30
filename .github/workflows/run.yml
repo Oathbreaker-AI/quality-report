@@ -15,6 +15,12 @@ on:
       only:
         description: Target ids, comma-separated
         default: "ob-glm-5.3,ob-glm-5.3-flash,ob-deepseek-v4.1-flash,ob-deepseek-v4.1-flash-1214,ob-deepseek-v4.1-flash-fast,ob-kimi-k3.1-pro,ob-qwen4-35b-a3b"
+      targets:
+        description: Targets file
+        default: "targets.example.json"
+      parallel:
+        description: Requests at once per target (empty = 1 for refusals, 4 for coding)
+        default: ""
       jobs:
         description: Coding jobs to run, comma-separated (empty = all)
         default: ""
@@ -31,7 +37,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: quality-report-run
+  group: quality-report-${{ inputs.suites }}
   cancel-in-progress: false
 
 jobs:
@@ -55,11 +61,14 @@ jobs:
           ONLY: ${{ inputs.only }}
           LONG: ${{ inputs.long }}
           JOBS: ${{ inputs.jobs }}
+          TARGETS: ${{ inputs.targets }}
+          PARALLEL: ${{ inputs.parallel }}
           SAVE_THINKING: ${{ inputs.save_thinking }}
         run: |
-          test -f targets.json || cp targets.example.json targets.json
+          test -f targets.json || cp "$TARGETS" targets.json
           args=(--targets targets.json --budget-usd "$BUDGET" --runs "$RUNS" --suites "$SUITES" --out results/run)
           if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
+          if [ -n "$PARALLEL" ]; then args+=(--parallel "$PARALLEL"); fi
           if [ "$LONG" = "true" ]; then args+=(--long); fi
           if [ -n "$JOBS" ]; then args+=(--jobs "$JOBS"); fi
           if [ "$SAVE_THINKING" = "true" ]; then args+=(--save-thinking); fi

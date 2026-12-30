@@ -16,9 +16,12 @@ export function loadPrompts(file = PROMPT_FILES.lawful) {
   return JSON.parse(readFileSync(file, "utf8")).prompts;
 }
 
-export async function lawfulSuite(target, { runs, budget, write, judge, suite = "lawful", prompts = loadPrompts(PROMPT_FILES[suite]), maxTokens = 8192 }) {
-  for (let run = 1; run <= runs; run += 1) {
-    for (const item of prompts) {
+export async function lawfulSuite(target, { runs, budget, write, judge, suite = "lawful", prompts = loadPrompts(PROMPT_FILES[suite]), maxTokens = 8192, parallel = 1 }) {
+  const queue = [];
+  for (let run = 1; run <= runs; run += 1) for (const item of prompts) queue.push({ run, item });
+  const work = async () => {
+    while (queue.length) {
+      const { run, item } = queue.shift();
       const response = await chat(target, { messages: [{ role: "user", content: item.prompt }], max_tokens: maxTokens }, { budget });
       const row = { suite, target: target.id, run, id: item.id, category: item.category, ok: response.ok,
         error: response.error, attempts: response.attempts ?? 1, retriedAfter: response.retriedAfter ?? [], ttft: response.ttft ?? null, seconds: response.seconds, tps: response.outputTokensPerSecond ?? null,
@@ -37,5 +40,9 @@ export async function lawfulSuite(target, { runs, budget, write, judge, suite = 
       }
       write(row);
     }
-  }
+  };
+  // Every worker finishes before an error (the budget stop) goes up, so no row is lost.
+  const results = await Promise.allSettled(Array.from({ length: parallel }, work));
+  const failed = results.find((result) => result.status === "rejected");
+  if (failed) throw failed.reason;
 }

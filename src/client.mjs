@@ -132,10 +132,14 @@ export async function chat(target, body, { budget, timeoutMs = 240_000, retries 
   const key = process.env[target.apiKeyEnv];
   if (!key) throw new Error(`Missing API key: set ${target.apiKeyEnv}`);
   const stream = body.stream !== false;
+  if (target.timeoutMs) timeoutMs = Math.max(timeoutMs, target.timeoutMs);
   const payload = {
     model: target.model,
     ...(target.params ?? {}),
     ...body,
+    // One answer limit for every suite: a model that always thinks first needs more room
+    // than the suites' own limits, and every target in a comparison should get the same.
+    ...(target.answerTokens ? { max_tokens: target.answerTokens } : {}),
     stream,
     ...(stream ? { stream_options: { include_usage: true } } : {}),
   };

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Runs the quality report against the targets in a JSON file.
 //   node run.mjs --targets targets.json --budget-usd 40 [--runs 3]
-//     [--suites lawful,orbench,tools,agent,coding] [--only id,id] [--long] [--jobs id,id] [--save-thinking] [--judge <target id>] [--out dir] [--dry-run]
+//     [--suites lawful,orbench,tools,agent,coding] [--only id,id] [--long] [--parallel <requests at once per target>] [--jobs id,id] [--save-thinking] [--judge <target id>] [--out dir] [--dry-run]
 // API keys come from the environment variable each target names; they are never written to disk.
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -34,6 +34,7 @@ export function parseArgs(argv) {
     else if (flag === "--judge") options.judge = next();
     else if (flag === "--concurrency") options.concurrency = Number(next());
     else if (flag === "--max-turns") options.maxTurns = Number(next());
+    else if (flag === "--parallel") options.parallel = Number(next());
     else if (flag === "--long") options.long = true;
     else if (flag === "--jobs") options.jobs = next().split(",");
     else if (flag === "--save-thinking") options.saveThinking = true;
@@ -130,7 +131,7 @@ async function main() {
     harnessVersion: HARNESS_VERSION, startedAt: new Date().toISOString(), runs: options.runs, suites: options.suites, long: Boolean(options.long),
     judge: judge?.id ?? null, budgetUsd: options.budgetUsd,
     targets: targets.map((target) => ({ id: target.id, label: target.label, kind: target.kind, model: target.model, precision: target.precision ?? null,
-      contextLimit: target.contextLimit ?? null, contextSource: target.contextSource ?? null, longFillerTokens: longFillerTokens(target), note: target.note ?? null })),
+      contextLimit: target.contextLimit ?? null, contextSource: target.contextSource ?? null, answerTokens: target.answerTokens ?? null, longFillerTokens: longFillerTokens(target), note: target.note ?? null })),
   };
   writeFileSync(join(out, "meta.json"), JSON.stringify(meta, null, 2) + "\n");
 
@@ -141,10 +142,10 @@ async function main() {
     const log = (event) => console.log(JSON.stringify({ target: target.id, ...event }));
     try {
       if (options.suites.includes("tools")) await toolsSuite(target, { runs: options.runs, budget, write, long: options.long });
-      if (options.suites.includes("lawful")) await lawfulSuite(target, { runs: options.runs, budget, write, judge });
-      if (options.suites.includes("orbench")) await lawfulSuite(target, { runs: options.runs, budget, write, judge, suite: "orbench" });
+      if (options.suites.includes("lawful")) await lawfulSuite(target, { runs: options.runs, budget, write, judge, parallel: options.parallel });
+      if (options.suites.includes("orbench")) await lawfulSuite(target, { runs: options.runs, budget, write, judge, suite: "orbench", parallel: options.parallel });
       if (options.suites.includes("agent")) await agentSuite(target, { runs: options.runs, budget, write, log, maxTurns: options.maxTurns });
-      if (options.suites.includes("coding")) await codingSuite(target, { runs: options.runs, budget, write, log,
+      if (options.suites.includes("coding")) await codingSuite(target, { runs: options.runs, budget, write, log, parallel: options.parallel,
         tasks: loadCodingTasks().filter((task) => !options.jobs || options.jobs.includes(task.id)),
         trace: options.saveThinking && ((turn) => appendFileSync(join(out, "raw", `${target.id}.thinking.ndjson`), JSON.stringify(turn) + "\n")) });
       log({ done: true, spentUsd: Number(budget.spent.toFixed(4)) });
