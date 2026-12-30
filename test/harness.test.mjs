@@ -567,3 +567,18 @@ test("the thinking of a stream that broke off is kept", async () => {
   const line = (delta) => `data: ${JSON.stringify({ choices: [{ delta }] })}\n\n`;
   assert.equal(reasoningOf(line({ reasoning_content: "one " }) + line({ content: "x" }) + line({ reasoning_content: "two" }) + 'data: {"error":{"code":"cut"}}\n\ndata: {"choi'), "one two");
 });
+
+test("a 429 with Retry-After is waited out and does not use up the retry", async () => {
+  const target = { id: "t", baseUrl: "https://example.test/v1", model: "m", apiKeyEnv: KEY_ENV };
+  const replies = [429, 429, 429, 200];
+  const fetchImpl = async () => {
+    const status = replies.shift();
+    return status === 200
+      ? new Response(JSON.stringify({ choices: [{ message: { content: "ok" }, finish_reason: "stop" }], usage: {} }), { status })
+      : new Response(JSON.stringify({ error: { code: "request_limit" } }), { status, headers: { "retry-after": "0.01" } });
+  };
+  const result = await chat(target, { stream: false, messages: [] }, { fetchImpl });
+  assert.equal(result.ok, true);
+  assert.equal(result.attempts, 1);
+  assert.deepEqual(result.retriedAfter, Array(3).fill("HTTP 429 request_limit"));
+});

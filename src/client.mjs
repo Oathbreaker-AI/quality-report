@@ -125,6 +125,7 @@ function firstTokenSeen(chunk) {
   });
 }
 
+const RATE_LIMIT_WAITS = 10;
 const TRANSIENT = new Set([408, 429, 500, 502, 503, 504]);
 
 // One chat request against a target. Returns a record that is safe to write to disk.
@@ -161,6 +162,7 @@ export async function chat(target, body, { budget, timeoutMs = 240_000, retries 
 async function send(target, payload, key, { timeoutMs, retries, fetchImpl }) {
   const stream = payload.stream;
   const retriedAfter = [];
+  let rateLimitWaits = 0;
   let attempt = 0;
   for (;;) {
     attempt += 1;
@@ -186,6 +188,16 @@ async function send(target, payload, key, { timeoutMs, retries, fetchImpl }) {
         let code = "";
         try { code = JSON.parse(text).error?.code ?? ""; } catch { code = ""; }
         const label = `HTTP ${status}${code ? ` ${code}` : ""}`;
+        // A 429 with Retry-After is the account's own rate limit: wait as long as the host asks,
+        // up to RATE_LIMIT_WAITS times. It says nothing about the model, so it isn't a failure.
+        const wait = status === 429 ? Number(response.headers.get("retry-after")) : NaN;
+        if (wait > 0 && rateLimitWaits < RATE_LIMIT_WAITS) {
+          rateLimitWaits += 1;
+          retriedAfter.push(label);
+          await new Promise((resolve) => setTimeout(resolve, Math.min(wait, 120) * 1000 + Math.random() * 1000));
+          attempt -= 1;
+          continue;
+        }
         if (TRANSIENT.has(status) && attempt <= retries) {
           retriedAfter.push(label);
           await new Promise((resolve) => setTimeout(resolve, 2000 * attempt));
