@@ -261,7 +261,10 @@ async function send(target, payload, key, { timeoutMs, retries, fetchImpl }) {
     } catch (error) {
       if (error instanceof BudgetExceeded) throw error;
       const label = `${error.name}: ${error.message}`.slice(0, 300);
-      if (attempt <= retries && (error.name === "TypeError" || error.name === "TimeoutError")) {
+      // A stream that breaks halfway (but not one the host refused, a 4xx code) is retried once,
+      // like a 5xx before the stream; agents do the same. It stays visible in retriedAfter.
+      const brokenStream = /^stream error: (?!4\d\d)/.test(error.message ?? "");
+      if (attempt <= retries && (error.name === "TypeError" || error.name === "TimeoutError" || brokenStream)) {
         retriedAfter.push(label);
         await new Promise((resolve) => setTimeout(resolve, 2000 * attempt));
         continue;

@@ -582,3 +582,19 @@ test("a 429 with Retry-After is waited out and does not use up the retry", async
   assert.equal(result.attempts, 1);
   assert.deepEqual(result.retriedAfter, Array(3).fill("HTTP 429 request_limit"));
 });
+
+test("a stream that breaks halfway is retried once; one the host refused is not", async () => {
+  const target = { id: "t", baseUrl: "https://example.test/v1", model: "m", apiKeyEnv: KEY_ENV };
+  const sse = (...events) => new Response(events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join(""), { status: 200 });
+  const part = { choices: [{ delta: { content: "hal" } }] };
+  const whole = { choices: [{ delta: { content: "ok" }, finish_reason: "stop" }], usage: {} };
+  const run = async (code) => {
+    const replies = [sse(part, { error: { code } }), sse(whole)];
+    return chat(target, { messages: [] }, { fetchImpl: async () => replies.shift() });
+  };
+  const broken = await run("response_interrupted");
+  assert.equal(broken.ok, true);
+  assert.equal(broken.message.content, "ok");
+  assert.equal(broken.attempts, 2);
+  assert.equal((await run(403)).ok, false);
+});
